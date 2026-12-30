@@ -1,5 +1,13 @@
 {
-  "reviewed": {},
+  "reviewed": {
+    "docs/tasks/m1a-find-fences.md": {
+      "sha256": "ffaa649744bf5dc779d43073c6b94f1ce8feddad80d62e8d4a5998599c35a522",
+      "size": "XL",
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "Three rounds, the limit. The last one stopped because the coordinator removed one code span on purpose and did not declare it. Five weak wording findings are open. The owner accepted the text as it stands."
+    }
+  },
   "awaiting": {
     "AGENTS.md": "60df2d5622e2f5e70d1eafbdcd2a60f9831af8e35f46e09c471e3540b5427b65",
     "ARCHITECTURE.md": "ce26950db8117f958d59a79ab43e4b11a46fbd9a2639b0a21e0dcefa3832217c",
