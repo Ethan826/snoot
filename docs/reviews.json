@@ -42,11 +42,11 @@
       "note": "No review. The file has 24 words and only points to AGENTS.md. The owner accepted it without one."
     },
     "VISION.md": {
-      "sha256": "5f11ecc054a4ef6219c8c384a3ce7f4a85f1610781f76b5d34fc528b16a82f1c",
+      "sha256": "f2d896fd1dfcf896d002121283446d17eb76aed55fd2f8e714f029f69f50b30d",
       "size": "L",
       "result": "accepted by the owner",
-      "date": "2026-12-29",
-      "note": "Three rounds, the limit. The last round had two strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
+      "date": "2026-12-30",
+      "note": "Three rounds, the limit. The last round had two strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about fences that hide an example was added without a review, and the owner accepted that."
     },
     "ARCHITECTURE.md": {
       "sha256": "f32b85b42deb41e71c220de5e4d5e4a81c30eb4c1119c2a598356f02ebac3659",
@@ -68,6 +68,13 @@
       "result": "accepted by the owner",
       "date": "2026-12-30",
       "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. No auditor has read the text since then. The owner chose this order and accepted the text as it stands."
+    },
+    "docs/tasks/m1b-read-comments.md": {
+      "sha256": "55b6ead4caa1840138ef276b414b00f50f0ab29163c9dc52611b27e9af7f1954",
+      "size": "XL",
+      "result": "accepted by the owner",
+      "date": "2026-12-30",
+      "note": "One round, in which one auditor read the text as its builder and asked 16 questions. The text was then rewritten, and no auditor has read the new text. The owner accepted it for a review by Codex, and a cleanup comes after that."
     }
   },
   "awaiting": {}
