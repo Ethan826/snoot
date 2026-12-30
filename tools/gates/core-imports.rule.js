@@ -45,8 +45,14 @@ const dataModules = new Set([
 /** Names that a capability type in domain may mention. */
 const capabilityTypes = new Set(["Effect", "Scope"])
 
-/** Packages that format may parse with, each with its reason. None yet. */
-const formatPackages = new Set([])
+/**
+ * Packages that format may parse with, each with its reason. The owner
+ * approves each one.
+ *
+ * micromark (2026-12-29) reads Markdown. It runs in process, reads no files,
+ * and gives the position of every part of a fence.
+ */
+const formatPackages = new Set(["micromark"])
 
 const layerOf = (filename) =>
   /[\\/]src[\\/](domain|features|format|harness)[\\/]/.exec(filename)?.[1]

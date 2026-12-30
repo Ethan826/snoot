@@ -51,6 +51,10 @@ const cases: Readonly<Record<string, readonly [string, ...string[]]>> = {
     'import * as All from "effect"\nexport const pipe = All.pipe\n',
     own,
   ],
+  "src/format/parser.ts": ['export { parse } from "micromark"\n'],
+  "src/features/parser.ts": ['export { parse } from "micromark"\n', own],
+  "src/domain/parser.ts": ['export { parse } from "micromark"\n', own],
+  "src/format/near-parser.ts": ['export { x } from "micromark-core"\n', own],
   "src/format/import-type.ts": [
     'export type S = import("node:fs").Stats\n',
     own,

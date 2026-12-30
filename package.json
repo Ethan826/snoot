@@ -23,7 +23,8 @@
     "reviews": "node tools/gates/check-reviews.ts"
   },
   "dependencies": {
-    "effect": "4.2.2"
+    "effect": "4.2.2",
+    "micromark": "4.0.3"
   },
   "devDependencies": {
     "@effect/vitest": "4.2.2",
