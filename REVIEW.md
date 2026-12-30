@@ -1,106 +1,127 @@
 # Snoot design decisions
 
-The first architectural review was Tarlatan operation `my9hr74o-gvlk67`, based on `24b3510`. This is a design response. It records no formal Tarlatan rulings. See [the vision](VISION.md) and [the plan](ARCHITECTURE.md).
-
-The approved scope includes a full copy of examples with hidden setup, syntax-aware diagnostic matching with optional token targets, semantic inferred-type tests in v1, one shared compiler by default with explicit opt-in required for any fallback, and a first release including the editor proxy. The detailed implementation choices and resource limits remain proposals.
-
-| Finding | Response | Reason and action |
-| --- | --- | --- |
-| T1 | Reject as a product defect | Tarlatan supplied its own questions and output schema. Future reviews should assess the proposal directly. |
-| T2 | Reject as an API blocker | The local 7.1.2 probe exercised these calls. This provides no guarantee about later SDKs. Probe capabilities and preserve normal editing on failure. |
-| T3 | Accept | The core is runtime independent. Resolution uses actual target conditions. |
-| T4 | Accept | Invalidate on observed project changes, test cross-transport freshness and cap retained pairs even with delayed requests. |
-| T5 | Accept | Separate bidirectional requests and cancellation, own merged diagnostic IDs, test manual completion and negotiated encodings. |
-| T6 | Accept | Text reconstruction differs from position mapping. Suppress suggestions requiring unsupported edits. |
-| T7 | Partial | Different builds are valid. Test the built consumer and target-specific contracts separately, including silent branch divergence. |
-| T8 | Accept | Matching a line and code allowed a neighboring call to satisfy an obsolete expectation. Bind to syntax, consume diagnostics once and isolate the expression expected to throw. |
-| T9 | Partial | Full copies and overload identity matter. Standard [TSDoc](https://tsdoc.org/pages/tags/inheritdoc/) excludes examples from inheritance. Test the actual renderer. |
-| T10 | Partial | A sidecar can see unsaved buffers. Keep sharing as the default and measure its cost against alternatives before claiming savings. |
-| T11 | Partial | Add transform parity, malformed comments, inference isolation and empty selections to fixtures. Runtime-specific syntax needs a stated support matrix. |
-| T12 | Partial | Product scope is settled above. Filter unsafe completions in v1. Review formatting and severity are workflow choices. |
+This file has the decisions that Ethan Kent, the owner of Snoot, has made about the design, and the answers to each review of it. Agents working for the owner wrote the answers, and "we" means those agents. [VISION.md](VISION.md) says what authors see, and [ARCHITECTURE.md](ARCHITECTURE.md) is the plan. Tarlatan is the tool that ran the reviews, and each review has an operation number in its log.
 
 ## Decisions on 2026-12-29
 
-The owner settled two points after the reviews. They replace the earlier proposal for homemade `Option` and `Result` types.
+At the start of the day, the owner approved this scope for v1:
 
-- Use the `effect` package, including its `Option` and `Result` in the core. Snoot needs supervised processes, timeouts and concurrent cancellation. We considered Cringle, our own library. Its handlers and cleanup are still a prototype, it has no timeout helper or parallel combinator, and mixing the two libraries would mean converting values between them.
-- Use a decision core. Pure decisions sit in `domain` and `features`, with technology in the layers around them.
+- A reader can always copy the full example, including setup lines that are hidden on the page.
+- An author marks an expected compile error with its code. Snoot matches the code to a statement, or to one word or symbol if the author points at it.
+- An author can state the type that TypeScript should infer.
+- The editor proxy uses one TypeScript server. Snoot starts a second compiler only if the person using the editor turns on a setting for one.
+- The first release includes the editor proxy.
+
+After the second review, the owner made two more decisions. The first replaced a proposal to write our own `Option` and `Result` types.
+
+- Use the `effect` package, including its `Option` and `Result` in the core. Snoot has to stop processes, enforce time limits, and cancel some requests while others run. We considered Cringle, another library that the owner wrote. Its handlers and cleanup are still a prototype, and it has no timeout helper and no way to run programs in parallel. If we used both libraries, we would have to convert values between them.
+- Use a decision core. The code that decides is in `domain` and `features`. The code that reads files, runs processes, or talks to an editor is in the layers around them.
+
+The skills agent, which maintains the owner's shared rules, then asked for four things on behalf of likely users. The owner decided:
+
+- `snoot check` supports TypeScript 6.0.x as well as 7.1.x. Hodos, Heald, Cringle, and Tarlatan all use 6.0.3 today. The editor proxy supports 7.1.x only.
+- Snoot can compare Effect values in a `// =>` comment, if the author of a project turns on a setting for it. The owner asked for fp-ts and neverthrow too, if they were cheap to support. We looked at the values of both. Values from fp-ts are plain records, so Snoot can compare them already. Values from neverthrow are class instances, so Snoot needs a small adapter for them.
+- Snoot counts the fences that it did not select, and has a setting to fail on them.
+- Setup in a separate file is not in v1. It is the first item after v1.
+
+The owner also decided:
+
+- v1 supports four editors: Neovim, Zed, VS Code, and Helix. We expect that VS Code needs a small extension, and we have not tried Zed.
+- v1 runs examples on Node 24, Node 26, Bun 1.5, and Deno 2.9.
+- Snoot may run a project's build command if the author of the project has set one. Without a build command, Snoot reports an example that loads built files as unverified, and fails in CI.
+- When an author expects an example to throw, the author can also give the message.
+- `--only` runs the examples whose title or file matches.
+- To write a real line that starts with `# `, an author writes `## `.
+- We try Snoot first on Heald, on Hodos, and on the Effect checks in the skills repository.
+- We run three risk experiments before milestone 1. We have since run them, and [the results](research/README.md) are in this repository.
+
+## First review
+
+Claude reviewed [the vision](VISION.md) at commit `24b3510`, in operation `my9hr74o-gvlk67`.
+
+| Finding | Response | Reason and action |
+| --- | --- | --- |
+| T1 | Reject | The finding was about the questions that Tarlatan gave the reviewer, so Snoot needed no change. |
+| T2 | Reject | The reviewer doubted that some TypeScript calls exist. We had already used them in TypeScript 7.1.2. Later versions can differ, so Snoot checks for the calls when it starts, and leaves ordinary editing alone if they are missing. |
+| T3 | Accept | The core does not depend on a runtime. Snoot resolves imports as each runtime does. |
+| T4 | Accept | Discard old results whenever a project changes. Limit how many snapshots Snoot keeps, even while a request is slow. |
+| T5 | Accept | Keep requests from the editor apart from requests from the server, and match each cancellation to its own request. The proxy makes the identifiers for diagnostics that it has merged. Test completion that the user asks for by hand, and each way that an editor can count positions. |
+| T6 | Accept | Snoot can map a position back to the source without being able to insert text there. Do not offer a completion that needs such an insertion. |
+| T7 | Partial | A package can have a different build for each runtime, and that is correct. Test the built package from the outside, and test each runtime. If two runtimes load different builds, say so in the report. |
+| T8 | Accept | In the first design, Snoot compared only the line and the code of an error. An old expectation could pass because of a new error beside it. Compare the statement too, and use each error once. |
+| T9 | Partial | Readers need the full example, and the page must show each example with the right overload. [TSDoc](https://tsdoc.org/pages/tags/inheritdoc/) does not copy examples when a comment inherits another. Test what the page generator does. |
+| T10 | Partial | A second server beside the editor's own would also see unsaved files. Share one server by default, and measure what a second one costs before we claim a saving. |
+| T11 | Partial | Add fixtures for malformed comments, for a run with no examples, for a rewritten example that behaves like the original, and for an expected value that must not change an inferred type. State which TypeScript syntax each runtime accepts. |
+| T12 | Partial | The owner has approved the scope of v1, listed above. In v1, do not offer a completion that Snoot cannot insert safely. |
 
 ## Second review
 
-Tarlatan operation `my9i1u6i-m9q7gv` reviewed an earlier draft of these documents. It found nothing that blocked the architecture. These responses are proposals, except where a decision above settles them.
+Claude reviewed an earlier draft of these documents, in operation `my9i1u6i-m9q7gv`. The reviewer found no reason to stop.
 
 | Finding | Response | Reason and action |
 | --- | --- | --- |
-| F1 | Accept | All three documents now live in this repository. |
-| F2 | Accept | The plan proposes a request fence and an experiment to test it before milestone 4. Freshness is unproven. |
-| F3 | Accept | Each milestone gets its own task and review. |
-| F4 | Accept | Add a build command and digest. Treat unverified self-imports as failures in CI. |
-| F5 | Accept | Use a generated probe. A trial confirmed the hole, so compare by identity. |
-| F6 | Accept | The core gets a restricted tsconfig. A trial confirmed what it catches. |
-| F7 | Accept | The milestone table has the stronger counterexamples. |
-| F8 | Reject | The marker belongs to the fence's opening line, as the @effect/doctest 4.2.2 README shows. It does not guard code. The vision now says so. |
-| F9 | Partial | A directive binds within its own block. Expecting a missing export stays forbidden in v1. |
-| F10 | Accept | `snoot test` writes a result file that `snoot doc` reads. |
-| F11 | Accept | Specify resolve routing and diagnostic mode, and suppress multiline inserts. |
-| F12 | Accept | Name who runs each acceptance test before its task opens. |
-| F13 | Accept | Claim TypeScript 7.1.x only. |
-| F14 | Partial | The scope is recorded as approved above. The answers below settle the editors and the versions. |
+| F1 | Accept | All three documents are now in this repository. |
+| F2 | Accept | Find out whether a snapshot can be out of date. We have since found that it can, and [how to tell](research/README.md). |
+| F3 | Accept | Each milestone has its own tasks and reviews. |
+| F4 | Accept | Run the project's build command first. In CI, fail if Snoot cannot show that the built files are new. |
+| F5 | Accept | In the first design, Snoot accepted an inferred type if each type could be assigned to the other. We tried that rule, and TypeScript accepted a type that had lost an optional property. Require the same type instead. |
+| F6 | Accept | Compile the core without the types of Node and the web. We tried this, and TypeScript then rejected `fetch`, `process`, and `setTimeout` in the core. |
+| F7 | Accept | The milestone table now has the harder tests that the reviewer asked for. |
+| F8 | Reject | The reviewer read `import.meta.vitest` as code inside an example. It is a word on the opening line of the fence, as the README of @effect/doctest 4.2.2 shows. The vision now says where the word goes. |
+| F9 | Partial | Snoot looks for the statement of an expected error inside the same block. In v1, an author cannot expect the error for a missing export. |
+| F10 | Accept | `snoot test` writes a result file, and `snoot doc` reads it. |
+| F11 | Accept | The plan now says who answers a request for the details of a completion, and how Snoot sends diagnostics. Snoot does not offer completions of several lines. |
+| F12 | Accept | Before anyone starts a task, decide who runs each of its acceptance tests. |
+| F13 | Accept | The editor proxy supports TypeScript 7.1.x only. |
+| F14 | Accept | The owner has since chosen the editors and the versions, listed above. |
 
 ## Third review
 
-Codex reviewed commit `363749b` in Tarlatan operation `my9ivevj-yarbq9`. It called eight findings blockers. The answers below change the design. Except where a trial is mentioned, nobody has tested them.
+Codex reviewed commit `363749b`, in operation `my9ivevj-yarbq9`, and called eight findings blockers. We changed the design in answer. Where we tried something, the table says so. We have not tested the rest.
 
 | Finding | Response | Reason and action |
 | --- | --- | --- |
-| A1 | Accept | The plan now says which layer does each part of the jobs that cross layers. |
-| A2 | Accept | A trial confirmed three gaps in the import checks. A new rule covers source and tests, and a test tries every pair of layers. |
-| A3 | Defer | The list of parsers is empty on purpose. Each one needs the owner's approval when milestone 1 adds it. |
-| B1 | Accept | Add generation numbers, one place that replies, and a separate event for release. |
-| C1 | Accept | A reply does not prove freshness. Look for evidence in the snapshot, and test with a control that is known to be stale. |
-| D1 | Accept | A trial confirmed that the first probe saw narrowed types. A probe inside a function sees the declared type. |
-| E1 | Accept | Check expectations in a separate overlay, and leave declarations as written. |
-| F1 | Accept | Reject a `compile_fail` block with no directive. |
-| F2 | Accept | Save the built-in constructors first, and refuse nested `import()`. |
-| G1 | Partial | A valid report and a clean exit were already required. The plan now covers repeated reports and leftover processes, and says what it cannot prevent. |
-| H1 | Accept | Accept only files that this build wrote. |
-| I1 | Accept | A result now identifies the example and the files it ran with. |
-| J1 | Accept | Add an early experiment that goes from end to end. |
-| P1 | Settled | See the answers below. |
+| A1 | Accept | A table in the plan now shows which layer does each part of five jobs, such as finding examples and judging a run. |
+| A2 | Accept | We tried the import checks and found three gaps. A new lint rule covers source and tests, and a test tries every pair of layers. |
+| A3 | Accept | The owner approves each parser that `format` may import. The first one is micromark. |
+| B1 | Accept | Give a number to each server process, each request and each snapshot, so that Snoot can ignore an old answer. Only one function sends the final answer to a request. Handle the end of a request and the release of its snapshot separately. |
+| C1 | Accept | An answer from the server does not prove that a snapshot is current. Compare the contents of the snapshot with the edit. We tried this 1,700 times, and [the comparison was right each time](research/README.md). |
+| D1 | Accept | We tried the first design, and TypeScript gave us the narrowed type of a binding. When the generated code is inside a function, TypeScript reports the declared type. |
+| E1 | Accept | Check an expected value separately from the author's code, and leave the author's declarations as written. |
+| F1 | Accept | Reject a `compile_fail` block in which the author marks no error. |
+| F2 | Accept | Before the example runs, save the built-in error classes. Reject `import()` anywhere in the expression that should throw. |
+| G1 | Partial | The plan already required a valid report and a clean exit. It now also covers a repeated report and a process that keeps running. The plan lists the kinds of cheating that Snoot cannot prevent. |
+| H1 | Accept | Build in a copy of the project, and accept only the files that this build wrote. |
+| I1 | Accept | A stored result now includes the identity of its example, and the files that the example loaded. |
+| J1 | Accept | Try one small example from end to end before milestone 1. We have since done so, and [it worked on four runtimes](research/README.md). |
+| P1 | Settled | The owner settled this finding with the decisions in the first section. |
 
-## Answers on 2026-12-29
+## Fourth review
 
-The Skills session raised four needs. The owner answered each one.
+Codex reviewed the first task of milestone 1, in operation `my9kanqu-q48riv`, and asked for changes. Its main finding was that the task described a Markdown reader of our own, although the plan says to use a parser. The owner then decided:
 
-- `snoot check` supports TypeScript 6.0.x as well as 7.1.x. Hodos, Heald, Cringle and Tarlatan all use 6.0.3 today. The editor proxy stays on 7.1.x.
-- `// =>` can compare Effect values when a project turns that on. The owner asked for fp-ts and neverthrow too, if they were cheap. A trial found that fp-ts values are plain records, so they already work. Values from neverthrow are class instances, and need a small view.
-- Snoot counts the fences it did not select, and can fail on them.
-- Setup in a separate file is not in v1. It is the first item after v1.
+- Use micromark to read Markdown.
+- In a comment, select only the fences of an `@example` block. Snoot counts the others.
+- Fail the run when Snoot cannot accept an opening line, such as `ts twoslash`.
+- When `name="..."` appears beside `import.meta.vitest`, use it as the title of the example.
 
-The owner then answered the remaining questions.
+The task now covers Markdown pages. A later task, M1b, will cover comments.
 
-- v1 supports four editors: Neovim, Zed, VS Code, and Helix. VS Code probably needs a small extension, and nobody has tried Zed.
-- v1 runs examples on Node 24, Node 26, Bun 1.5, and Deno 2.9.
-- Snoot may run a project's build command when the project configures one. Without it, an example that loads built files is unverified, and fails in CI.
-- An expected throw can also match the message.
-- `--only` runs the examples that match a title or a file.
-- `## ` writes a real line that starts with `# `.
-- Heald, Hodos, and the Effect checks in the skills repository try Snoot first.
-- The three risk experiments come before milestone 1.
+Before the next review, we tried more pages with micromark 4.0.3 and found two ways to miss a fence. If a page starts with a byte order mark, every position is one too small, and Snoot would read the wrong language. If a line fails to open a fence and the text below it is underlined with `---`, micromark reads a heading, and the task told the implementer to search only paragraphs. The task now covers both.
 
 ## Other languages
 
-On 2026-12-29 we compared the design with the documentation of eight tools: [Rust](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html), [Python](https://docs.python.org/3/library/doctest.html), [Elixir](https://ex-unit.hexdocs.pm/ExUnit.DocTest.html), [Go](https://pkg.go.dev/testing), [Julia](https://documenter.juliadocs.org/stable/man/doctests/), [Haskell](https://github.com/sol/doctest), [Scala's mdoc](https://scalameta.org/mdoc/docs/modifiers.html) and [D](https://dlang.org/spec/unittest.html). An agent read the pages and reported on them. The report did not cover all of the Python page.
+On 2026-12-29 we compared the design with the documentation of eight tools: [Rust](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html), [Python](https://docs.python.org/3/library/doctest.html), [Elixir](https://ex-unit.hexdocs.pm/ExUnit.DocTest.html), [Go](https://pkg.go.dev/testing), [Julia](https://documenter.juliadocs.org/stable/man/doctests/), [Haskell](https://github.com/sol/doctest), [Scala's mdoc](https://scalameta.org/mdoc/docs/modifiers.html), and [D](https://dlang.org/spec/unittest.html). Two agents read the pages and reported on them. Neither read all of the Python page.
 
 | Topic | Elsewhere | Snoot |
 | --- | --- | --- |
-| Expected result | Python, Go, Julia and Haskell compare printed text. Elixir compares values. Rust and D use assertions. | Compares values, like Elixir. This avoids most problems with spacing and print order. |
-| Expected compile error | Rust and Scala require a failure. Their pages describe no check of which error it was. | Requires the code and the place. |
-| Expected exception | Python and Elixir match the type and the message. Elixir accepts a trailing `...` for text that varies. | The first design matched the class only. v1 adds an optional message. |
-| Examples nobody checked | None of the pages describes a warning. Julia says that docstrings of an unlisted module do not run. | Counts them, and can fail. |
-| Skipping | Rust recommends a reason. | Requires a reason. |
-| Shared state | Julia and Haskell can share a scope. Rust runs each example in its own process. | Never shares. A long tutorial must repeat its setup. |
-| A real line that looks hidden | Rust writes `##` for a line that starts with `#`. | The first design had no escape. A Markdown heading inside a template string would lose its `# `, which changes the string. v1 adds `## `. |
-| Running a few examples | Elixir selects by function or tag. | The first design had no way. v1 adds `--only`. |
-| Updating expected results | Julia can rewrite them, and warns that it may change the wrong snippet. | Not planned for v1. Consider it later, as a change that the author reviews. |
-| Speed | Rust compiles compatible examples together since its 2024 edition, and lets an example opt out. | Checks in groups and runs one process for each example. Measure before pooling. |
+| Expected result | Python, Go, Julia, and Haskell compare printed text. Elixir compares values. In Rust and D, the author writes assertions. | Compares values, as Elixir does. Spacing and print order then make no difference. |
+| Expected compile error | Rust and Scala require that the example does not compile. Their pages do not say that the tools check which error occurred. | Checks the code of the error and its place. |
+| Expected exception | Python and Elixir compare the type and the message. In Elixir, an author can end the message with `...` if the rest varies. | Compares the class, and the message if the author gives one. |
+| Examples that nobody checked | None of the pages describes a warning. Julia says that it does not run the examples of a module that the author did not list. | Counts them, and has a setting to fail on them. |
+| Skipping | Rust recommends that authors give a reason. | Requires a reason. |
+| Shared state | In Julia and Haskell, examples can share variables. Rust runs each example in its own process. | Never shares. In a long tutorial, the author has to repeat the setup. |
+| A real line that looks hidden | In Rust, an author writes `##` for a line that starts with `#`. | Uses `## ` in the same way. Without this rule, a Markdown heading inside a template string would lose its `# `. |
+| Running a few examples | Elixir selects by function or tag. | Selects by title or file, with `--only`. |
+| Updating expected results | Julia can rewrite them, and warns that it may change the wrong example. | Not in v1. If Snoot can rewrite results later, the author reviews each change. |
+| Speed | Since its 2024 edition, Rust compiles compatible examples together. An author can keep one example apart. | Checks examples in groups, and runs one process for each example. We will measure before we share processes. |

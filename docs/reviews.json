@@ -1,11 +1,10 @@
 {
   "reviewed": {
     "docs/tasks/m1a-find-fences.md": {
-      "sha256": "ffaa649744bf5dc779d43073c6b94f1ce8feddad80d62e8d4a5998599c35a522",
+      "sha256": "f0bc23b7ed10c2ee0ceb1e1c12e50d03846c7dfb134970e28489933c43ce2457",
       "size": "XL",
-      "result": "accepted by the owner",
-      "date": "2026-12-29",
-      "note": "Three rounds, the limit. The last one stopped because the coordinator removed one code span on purpose and did not declare it. Five weak wording findings are open. The owner accepted the text as it stands."
+      "result": "clean",
+      "date": "2026-12-29"
     },
     "research/README.md": {
       "sha256": "e8ec7a84aa37a759e4e90f80708c49bda46af7105169426d11aa9ecb451b4211",
@@ -40,11 +39,28 @@
       "result": "accepted by the owner",
       "date": "2026-12-29",
       "note": "No review. The file has 24 words and only points to AGENTS.md. The owner accepted it without one."
+    },
+    "VISION.md": {
+      "sha256": "5f11ecc054a4ef6219c8c384a3ce7f4a85f1610781f76b5d34fc528b16a82f1c",
+      "size": "L",
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "Three rounds, the limit. The last round had two strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
+    },
+    "ARCHITECTURE.md": {
+      "sha256": "bbf463bc62191e1b682b9430a9014233d8b2d648d92d7d897bdf8792094dc7a0",
+      "size": "XL",
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
+    },
+    "REVIEW.md": {
+      "sha256": "9eb108a79eb1777595d4d955adf6c588ea6e3ac25ad0cb9b0c6e063365ca6a79",
+      "size": "XL",
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "Three rounds, the limit. The last round had one strong finding and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
     }
   },
-  "awaiting": {
-    "ARCHITECTURE.md": "ce26950db8117f958d59a79ab43e4b11a46fbd9a2639b0a21e0dcefa3832217c",
-    "REVIEW.md": "dccab812827ed9d53e216cc8c64d9781877fa4988e9c5b2aa3193f95e5564a6a",
-    "VISION.md": "e50d6f8e1329ddd5bfb2c508e81236519cbcbdea34973ba7afb51bec9c1e778c"
-  }
+  "awaiting": {}
 }
