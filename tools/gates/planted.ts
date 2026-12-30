@@ -15,6 +15,7 @@ export const temporaryFolder = () => {
 
 /** Copies Snoot's configuration and source, and links its installs. */
 export const copyProject = (root: string): void => {
+  mkdirSync(root, { recursive: true })
   const copied = [
     "src",
     "eslint.config.js",
