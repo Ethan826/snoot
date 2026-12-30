@@ -1,10 +1,16 @@
 # Snoot agent instructions
 
-Snoot checks, runs and publishes the TypeScript examples in documentation.
-[VISION.md](VISION.md) says what authors see. [ARCHITECTURE.md](ARCHITECTURE.md)
-says how to build it. [REVIEW.md](REVIEW.md) has the decisions, the answers to
-each review, and the open questions. If the vision and the architecture
-disagree about what Snoot does, the vision governs. Report the conflict.
+Snoot checks, runs, and publishes the TypeScript examples in documentation.
+Ethan Kent owns the project and makes the product decisions. The documents here
+call that person the owner.
+
+- [VISION.md](VISION.md) says what authors see.
+- [ARCHITECTURE.md](ARCHITECTURE.md) says how to build Snoot.
+- [REVIEW.md](REVIEW.md) has the owner's decisions, the answers to each review
+  of the design, and the open questions.
+
+If VISION.md and ARCHITECTURE.md say different things about what Snoot does,
+follow VISION.md, and tell the owner about the conflict.
 
 There is no working tool yet. `src` has one small module.
 
@@ -12,15 +18,15 @@ There is no working tool yet. `src` has one small module.
 
 ```sh
 bun run setup    # install the root, lint and TSDoc packages from their lockfiles
-bun run check    # format, types, lint, recursion, TSDoc, prose and this file's shared block
+bun run check    # format, types, lint, recursion, TSDoc, prose, review records and this file's shared block
 bun run test     # unit tests, vendored files, and planted violations of the lint rules
 bun run verify   # check, then test
 ```
 
 Before a commit, `bun run verify` must pass.
 
-When a rule comes from a table, generate its tests from the whole table. A few
-hand-picked cases once hid three gaps in the layer checks.
+When a rule comes from a table, generate its tests from the whole table. We once
+tested a few chosen cases of the layer table, and missed three gaps.
 
 ## Architecture
 
@@ -28,11 +34,11 @@ Snoot has a decision core. The table in ARCHITECTURE.md lists the layers, and
 `eslint.layers.json` is the copy that ESLint enforces. Change both together.
 
 - Decisions are pure, total functions in `src/domain` and `src/features`.
-- Those layers use `Option` and `Result` from the `effect` package. They never
-  build or run an `Effect`. A capability type in `src/domain` may name the
-  `Effect` type through a type-only import.
-- `src/harness` runs inside a user's example, so it imports no package.
-- Create a layer's folder when its first module lands.
+- In those two folders, use `Option` and `Result` from the `effect` package.
+  Never build or run an `Effect` there. In `src/domain`, you may name the
+  `Effect` type in a capability type, through a type-only import.
+- `src/harness` runs inside a user's example, so it must not import a package.
+- Create a layer's folder when you add its first module.
 
 `tools/gates/core-imports.rule.js` lists what the core may import. Adding a
 name to a list in that file needs the owner's OK.
@@ -40,7 +46,8 @@ name to a list in that file needs the owner's OK.
 Load these skills before the work they cover: decision-core-architecture
 before you place a module, effect-v4 and readable-functional-code before you
 write or review TypeScript, exact-and-total before you design a type or an
-error, and test-first before you change behavior.
+error, and test-first before you change behavior. Load gate-integrity before
+you write or change any check, such as a lint rule or a file in `tools/gates`.
 
 ## TypeScript versions
 
@@ -55,14 +62,36 @@ error, and test-first before you change behavior.
 `.claude/skills`, `tools/lint` and `tools/tsdoc` have copies from
 github.com/Ethan826/skills. Codex reads the skills through `.agents/skills`.
 Each folder's `VENDORED.json` gives the release, the commit and a hash for
-every file. Never edit a copy. To update, read the changelog between the two
-releases, copy again from the new tag, and rewrite the manifests. All three
+every file. Never edit a copy. To update to a newer release, read the changelog
+entries since the release in `VENDORED.json`, copy again from the new tag, and
+rewrite the manifests. All three
 folders use the same release.
 
 ## Dependencies
 
 Pin exact versions and commit the lockfiles. Ask the owner before you add a
 package, and record it in [docs/dependency-intake.md](docs/dependency-intake.md).
+
+## Prose reviews
+
+`docs/reviews.json` has a hash of each document, taken when an agent last
+reviewed the text with the humanized-prose-review skill. The
+pre-commit hook and `bun run check` fail if someone stages a document that has
+changed since then. Do not stage a draft while you are still editing it. When
+you expect no more changes to the text,
+run the skill on it, and then update the record. The documents
+under `awaiting` went public before they had a review. Only the owner can add
+to that list, or accept a text whose review did not end clean.
+
+## Publishing
+
+- Run the checks in one command and read the results. Push, or open a pull
+  request, in a later command.
+- When you ask the owner for approval to publish, say that the repository is
+  public. If you skipped a required step, name the step and say that skipping
+  it breaks a rule.
+- Leave the emoji out of the pull request footer. The shared rules below do not
+  allow emoji.
 
 ## Records
 

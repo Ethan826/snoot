@@ -6,16 +6,45 @@
       "result": "accepted by the owner",
       "date": "2026-12-29",
       "note": "Three rounds, the limit. The last one stopped because the coordinator removed one code span on purpose and did not declare it. Five weak wording findings are open. The owner accepted the text as it stands."
+    },
+    "research/README.md": {
+      "sha256": "e8ec7a84aa37a759e4e90f80708c49bda46af7105169426d11aa9ecb451b4211",
+      "size": "L",
+      "result": "clean",
+      "date": "2026-12-29"
+    },
+    "README.md": {
+      "sha256": "b8419a09b17e92d9fd6fa101cf7406dadbfa39e812f5276c7d796d5725d491d9",
+      "size": "M",
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "Two rounds, the limit. Two weak findings are open. The owner accepted the text as it stands."
+    },
+    "AGENTS.md": {
+      "sha256": "233c431405fc3b39ec7c6ab61a892853e251966eceb025b285e72b59dcab2a24",
+      "size": "XL",
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "Three rounds, the limit, on the text outside the shared block. Eight weak findings are open. The owner accepted the text as it stands."
+    },
+    "docs/dependency-intake.md": {
+      "sha256": "57581601f727429d50697005e9a725acb46e183bfae4c3833f38ac1da3d7aa0c",
+      "size": "M",
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "Two rounds, the limit. Four weak findings are open, and one name was removed on purpose. The owner accepted the text as it stands."
+    },
+    "CLAUDE.md": {
+      "sha256": "1edfbb0b434696820f4ff3aa2e7dea645e063c0ed8b50f4a9e4e97be06cc78a2",
+      "size": "S",
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "No review. The file has 24 words and only points to AGENTS.md. The owner accepted it without one."
     }
   },
   "awaiting": {
-    "AGENTS.md": "60df2d5622e2f5e70d1eafbdcd2a60f9831af8e35f46e09c471e3540b5427b65",
     "ARCHITECTURE.md": "ce26950db8117f958d59a79ab43e4b11a46fbd9a2639b0a21e0dcefa3832217c",
-    "CLAUDE.md": "1edfbb0b434696820f4ff3aa2e7dea645e063c0ed8b50f4a9e4e97be06cc78a2",
-    "README.md": "327412851444e08f315bf4ebb779e281e842319e59232807a9d8756cd42a8d28",
     "REVIEW.md": "dccab812827ed9d53e216cc8c64d9781877fa4988e9c5b2aa3193f95e5564a6a",
-    "VISION.md": "e50d6f8e1329ddd5bfb2c508e81236519cbcbdea34973ba7afb51bec9c1e778c",
-    "docs/dependency-intake.md": "d093c2b0d1e395436b4ca52a3631a963706e80768a2850fc40c38ec30c6f131e",
-    "research/README.md": "3337db16425b7c9683bb52c2110651d8272f6ceac9cc90c0f09930d1f803f682"
+    "VISION.md": "e50d6f8e1329ddd5bfb2c508e81236519cbcbdea34973ba7afb51bec9c1e778c"
   }
 }
