@@ -7,7 +7,7 @@
   "type": "module",
   "packageManager": "bun@1.5.0",
   "scripts": {
-    "setup": "bun install --frozen-lockfile && bun install --cwd tools/lint --frozen-lockfile && bun install --cwd tools/tsdoc --frozen-lockfile",
+    "setup": "bun install --frozen-lockfile && bun install --cwd tools/lint --frozen-lockfile && bun install --cwd tools/tsdoc --frozen-lockfile && git config core.hooksPath .githooks",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "types": "tsc -p tsconfig.json && tsc -p tsconfig.core.json",
@@ -17,9 +17,10 @@
     "tsdoc": "sh tools/gates/tsdoc.sh",
     "prose": "sh tools/gates/prose.sh",
     "baseline": "bash .claude/skills/agent-baseline/scripts/baseline.sh check AGENTS.md",
-    "check": "bun run format:check && bun run types && bun run lint && bun run recursion && bun run tsdoc && bun run prose && bun run baseline",
+    "check": "bun run format:check && bun run types && bun run lint && bun run recursion && bun run tsdoc && bun run prose && bun run reviews && bun run baseline",
     "test": "vitest run",
-    "verify": "bun run check && bun run test"
+    "verify": "bun run check && bun run test",
+    "reviews": "node tools/gates/check-reviews.ts"
   },
   "dependencies": {
     "effect": "4.2.2"

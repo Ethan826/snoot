@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit with a document that was not reviewed as it stands.
+exec node tools/gates/check-reviews.ts --quiet
