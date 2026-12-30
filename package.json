@@ -1,0 +1,34 @@
+{
+  "name": "snoot",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Checks, runs and publishes the TypeScript examples in documentation.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "setup": "bun install --frozen-lockfile && bun install --cwd tools/lint --frozen-lockfile && bun install --cwd tools/tsdoc --frozen-lockfile",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "types": "tsc -p tsconfig.json && tsc -p tsconfig.core.json",
+    "lint": "node tools/lint/node_modules/eslint/bin/eslint.js --max-warnings 0 src test && bun run lint:rules",
+    "lint:rules": "bun tools/lint/modules.ts tools/lint/bundle/eslint.rules.js node_modules && bun tools/lint/lint.ts tools/lint/fixtures tools/lint/expected.json",
+    "recursion": "sh tools/gates/recursion.sh",
+    "tsdoc": "sh tools/gates/tsdoc.sh",
+    "prose": "sh tools/gates/prose.sh",
+    "baseline": "bash .claude/skills/agent-baseline/scripts/baseline.sh check AGENTS.md",
+    "check": "bun run format:check && bun run types && bun run lint && bun run recursion && bun run tsdoc && bun run prose && bun run baseline",
+    "test": "vitest run",
+    "verify": "bun run check && bun run test"
+  },
+  "dependencies": {
+    "effect": "4.2.2"
+  },
+  "devDependencies": {
+    "@effect/vitest": "4.2.2",
+    "@types/node": "26.6.12",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

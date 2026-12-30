@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+
+# Local state and secrets
+.env
+.env.*
+
+.DS_Store
+.vscode/
+.idea/
+
+# Per-user Claude Code settings and agent worktrees
+.claude/settings.local.json
+.claude/worktrees/
+.claude/.cc-writes

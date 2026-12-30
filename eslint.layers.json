@@ -1,0 +1,10 @@
+{
+  "domain": [],
+  "features": ["domain"],
+  "format": ["domain", "features"],
+  "runtime": ["domain"],
+  "program": ["domain", "features", "format", "runtime"],
+  "facade": ["domain", "features", "format", "program"],
+  "shell": ["facade"],
+  "harness": []
+}

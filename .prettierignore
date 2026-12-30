@@ -1,0 +1,6 @@
+# Vendored copies and prose
+.claude
+tools/lint
+tools/tsdoc
+*.md
+bun.lock

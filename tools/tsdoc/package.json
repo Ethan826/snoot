@@ -1,0 +1,7 @@
+{
+  "name": "snoot-tsdoc-gate",
+  "private": true,
+  "type": "module",
+  "description": "The TSDoc gate uses an API that only TypeScript 7.0 has, so it has its own install.",
+  "devDependencies": { "typescript": "7.0.2" }
+}

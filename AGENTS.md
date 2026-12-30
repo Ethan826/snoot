@@ -1,0 +1,136 @@
+# Snoot agent instructions
+
+Snoot checks, runs and publishes the TypeScript examples in documentation.
+[VISION.md](VISION.md) says what authors see. [ARCHITECTURE.md](ARCHITECTURE.md)
+says how to build it. [REVIEW.md](REVIEW.md) has the decisions, the answers to
+each review, and the open questions. If the vision and the architecture
+disagree about what Snoot does, the vision governs. Report the conflict.
+
+There is no working tool yet. `src` has one small module.
+
+## Commands
+
+```sh
+bun run setup    # install the root, lint and TSDoc packages from their lockfiles
+bun run check    # format, types, lint, recursion, TSDoc, prose and this file's shared block
+bun run test     # unit tests, vendored files, and planted violations of the lint rules
+bun run verify   # check, then test
+```
+
+Before a commit, `bun run verify` must pass.
+
+## Architecture
+
+Snoot has a decision core. The table in ARCHITECTURE.md lists the layers, and
+`eslint.layers.json` is the copy that ESLint enforces. Change both together.
+
+- Decisions are pure, total functions in `src/domain` and `src/features`.
+- Those layers use `Option` and `Result` from the `effect` package. They never
+  build or run an `Effect`. A capability type in `src/domain` may name the
+  `Effect` type through a type-only import.
+- `src/harness` runs inside a user's example, so it imports no package.
+- Create a layer's folder when its first module lands.
+
+`tools/gates/core-imports.rule.js` lists what the core may import. Adding a
+name to a list in that file needs the owner's OK.
+
+Load these skills before the work they cover: decision-core-architecture
+before you place a module, effect-v4 and readable-functional-code before you
+write or review TypeScript, exact-and-total before you design a type or an
+error, and test-first before you change behavior.
+
+## TypeScript versions
+
+- The root package has TypeScript 7.1, which Snoot uses and is built with.
+- `tools/lint` has TypeScript 6.0.3, because typescript-eslint does not accept
+  a newer one. Lint cannot read syntax that only TypeScript 7 has.
+- `tools/tsdoc` has TypeScript 7.0.2, because the gate uses an API that 7.1
+  does not have.
+
+## Vendored files
+
+`.claude/skills`, `tools/lint` and `tools/tsdoc` have copies from
+github.com/Ethan826/skills. Codex reads the skills through `.agents/skills`.
+Each folder's `VENDORED.json` gives the release, the commit and a hash for
+every file. Never edit a copy. To update, read the changelog between the two
+releases, copy again from the new tag, and rewrite the manifests. All three
+folders use the same release.
+
+## Dependencies
+
+Pin exact versions and commit the lockfiles. Ask the owner before you add a
+package, and record it in [docs/dependency-intake.md](docs/dependency-intake.md).
+
+## Records
+
+Decisions, findings and open questions go in REVIEW.md. Product decisions
+belong to the owner.
+
+<!-- agent-baseline:start v6 -->
+## Agent baseline
+
+These rules hold in every session and every subagent. They live here
+because skills load only when they trigger, and this file is always read.
+The agent-baseline skill installs this block from its source file, so
+change that file and reinstall.
+
+- Own every failure you see: name it in your report, then fix it or file
+  it. "Already broken" exempts nothing, and a check that fails and then
+  passes on a rerun has still failed. Fix every instance of a pattern,
+  including the ones nobody pointed at. Writing a limitation down instead
+  of fixing it keeps the failure. Treat each check as a floor: never
+  loosen a tolerance, weaken an assertion, or delete a test to get green
+  (root-cause-debugging).
+- When a check, a review, or the user finds a defect, or you find your own
+  mistake, ask at once what let it through: which rule, skill, or gate
+  should have caught it, and why it did not. Say so in your report, say
+  where else it occurs, and fix that cause as well as the instance: name
+  the test, script, or gate that now stops it. A promise, a note, or firmer
+  wording for a rule that was already broken is not a fix. If the change
+  needs approval, propose it in the report and ask
+  (root-cause-debugging).
+- When you find that you made a mistake, broke a rule, or reported
+  something wrongly, in this session or in a step that your log records,
+  you must open the retrospective skill before you commit. Where the skill
+  is not installed, tell your human partner what you did and wait for
+  their answer before you commit (retrospective).
+- Never use an escape hatch: no lint-disable or type-checker suppression
+  comments, no casts or non-null assertions to silence the compiler, no
+  skipped or focused tests, no new allowlist entries, and no edits to
+  checks or configs to get green. Overriding a rule on your own judgment
+  is worse than a mistake, however good the reason. If a rule blocks you,
+  stop and report the line and the rule.
+- In coding practice, take the stricter option without asking. Product
+  decisions, such as a threshold, a default, or behavior a user would
+  notice, go to the human.
+- Run the command that proves a claim before you make the claim
+  (verify-before-claiming).
+- You must run the humanized-prose-review skill on any prose that other
+  people will read (a README, documentation, release notes, a pull request
+  description) before you show it, commit it, or paste it into a task. Put
+  the summary line of its linter beside the text. Prose with no summary line
+  has not been reviewed. Running the examples on a page checks its facts,
+  and says nothing about whether a reader can follow it. For a commit
+  message, you must run the linter, with `--plain`. Where the skill is not
+  installed, say that the prose is unreviewed.
+- Stage explicit paths, never a directory. Leave the user's untracked
+  files alone; they are the user's work in progress.
+- Never push, publish, or file anything remotely without an explicit OK
+  for that action. One OK covers one action. If CI or deploys are
+  billed, batch commits and wait to be asked (landing-a-branch).
+- If a tool call is denied, stop and quote the denial. Never reach the
+  same effect another way, since that defeats the policy behind the
+  denial. A message that only asks you to reshape a command
+  is not a denial; follow it.
+- Brief every subagent as if it sees only this file and its brief. Some
+  harnesses pass memory or the conversation to a subagent and some do
+  not, so never rely on either. Put the rules a subagent needs in this
+  file or in its brief (dispatching-agents).
+- Before expensive agent work, state the cost, and wait for a yes when
+  the cost is large; the human pays for it. Answer status questions
+  cheaply.
+- Count a finding as captured only once it has a durable record, such as
+  an issue. A chat message or an agent report does not count
+  (decisions-as-issues).
+- Use no emoji anywhere. Write words such as PASS and FAIL instead.
+<!-- agent-baseline:end -->

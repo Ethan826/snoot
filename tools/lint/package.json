@@ -1,0 +1,13 @@
+{
+  "name": "snoot-lint",
+  "private": true,
+  "type": "module",
+  "description": "ESLint with the TypeScript 6 that typescript-eslint needs. The product uses the TypeScript in the root package.",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-functional": "10.0.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}
