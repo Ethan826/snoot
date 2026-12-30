@@ -4,7 +4,7 @@
   "format": ["domain", "features"],
   "runtime": ["domain"],
   "program": ["domain", "features", "format", "runtime"],
-  "facade": ["domain", "features", "format", "program"],
+  "facade": ["domain", "program"],
   "shell": ["facade"],
   "harness": []
 }

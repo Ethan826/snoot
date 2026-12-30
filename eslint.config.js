@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { buildConfig } from "./tools/lint/bundle/eslint.rules.js"
 import { coreImports } from "./tools/gates/core-imports.rule.js"
+import { layerEdges } from "./tools/gates/layer-edges.rule.js"
 
 const layers = JSON.parse(
   readFileSync(new URL("./eslint.layers.json", import.meta.url), "utf8"),
@@ -29,6 +30,11 @@ export default [
     files: ["src/{domain,features,format,harness}/**/*.ts"],
     plugins: { snoot: { rules: { "core-imports": coreImports } } },
     rules: { "snoot/core-imports": "error" },
+  },
+  {
+    files: ["{src,test}/**/*.ts"],
+    plugins: { layers: { rules: { edges: layerEdges } } },
+    rules: { "layers/edges": "error" },
   },
   {
     // The budgets of the readable-functional-code skill. Prettier keeps the

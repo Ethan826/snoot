@@ -19,6 +19,9 @@ bun run verify   # check, then test
 
 Before a commit, `bun run verify` must pass.
 
+When a rule comes from a table, generate its tests from the whole table. A few
+hand-picked cases once hid three gaps in the layer checks.
+
 ## Architecture
 
 Snoot has a decision core. The table in ARCHITECTURE.md lists the layers, and
