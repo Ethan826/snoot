@@ -45,16 +45,62 @@ Tarlatan operation `my9i1u6i-m9q7gv` reviewed an earlier draft of these document
 | F11 | Accept | Specify resolve routing and diagnostic mode, and suppress multiline inserts. |
 | F12 | Accept | Name who runs each acceptance test before its task opens. |
 | F13 | Accept | Claim TypeScript 7.1.x only. |
-| F14 | Partial | The scope is recorded as approved above. The two editors and the version matrix are still open. |
+| F14 | Partial | The scope is recorded as approved above. The answers below settle the editors and the versions. |
 
-## Open product decisions
+## Third review
 
-1. Which two editors must v1 support?
-2. Which versions of TypeScript, Node, Bun and Deno must v1 support?
-3. May Snoot run a project's build command before testing? The plan assumes it may, when configured.
-4. What should Snoot do in a project that uses TypeScript 6.0.3? Hodos, Heald, Cringle and Tarlatan all do today, partly because typescript-eslint does not accept 7. Snoot could run on the project's 6.0.3, bring its own 7.1, or refuse. Its own 7.1 could disagree with the project's build, and a refusal would shut out all four. This plan assumes 7.1.x.
-5. Should setup be allowed in a separate file? Hidden `# ` lines work on a rendered page. Agents read some Markdown raw, so each hidden line there costs them attention. A setup file matched to an example's title would avoid that.
-6. Should `// =>` compare Effect values? The vision allows primitives, arrays and plain records. Most examples in Effect projects return `Option`, `Result` or `Exit`. The harness may not load `effect` itself, so an opt-in comparison would have to use the project's own copy.
-7. Should Snoot count the code fences that it did not select, by language, and offer to fail on them? Otherwise a `tsx` fence that nobody checks appears in no report. The recommendation is yes.
+Codex reviewed commit `363749b` in Tarlatan operation `my9ivevj-yarbq9`. It called eight findings blockers. The answers below change the design. Except where a trial is mentioned, nobody has tested them.
 
-Questions 4 to 7 came from the Skills session on 2026-12-29. It suggested Heald and its own Effect checks as early users. The owner has not agreed to either.
+| Finding | Response | Reason and action |
+| --- | --- | --- |
+| A1 | Accept | The plan now says which layer does each part of the jobs that cross layers. |
+| A2 | Accept | A trial confirmed three gaps in the import checks. A new rule covers source and tests, and a test tries every pair of layers. |
+| A3 | Defer | The list of parsers is empty on purpose. Each one needs the owner's approval when milestone 1 adds it. |
+| B1 | Accept | Add generation numbers, one place that replies, and a separate event for release. |
+| C1 | Accept | A reply does not prove freshness. Look for evidence in the snapshot, and test with a control that is known to be stale. |
+| D1 | Accept | A trial confirmed that the first probe saw narrowed types. A probe inside a function sees the declared type. |
+| E1 | Accept | Check expectations in a separate overlay, and leave declarations as written. |
+| F1 | Accept | Reject a `compile_fail` block with no directive. |
+| F2 | Accept | Save the built-in constructors first, and refuse nested `import()`. |
+| G1 | Partial | A valid report and a clean exit were already required. The plan now covers repeated reports and leftover processes, and says what it cannot prevent. |
+| H1 | Accept | Accept only files that this build wrote. |
+| I1 | Accept | A result now identifies the example and the files it ran with. |
+| J1 | Accept | Add an early experiment that goes from end to end. |
+| P1 | Settled | See the answers below. |
+
+## Answers on 2026-12-29
+
+The Skills session raised four needs. The owner answered each one.
+
+- `snoot check` supports TypeScript 6.0.x as well as 7.1.x. Hodos, Heald, Cringle and Tarlatan all use 6.0.3 today. The editor proxy stays on 7.1.x.
+- `// =>` can compare Effect values when a project turns that on. The owner asked for fp-ts and neverthrow too, if they were cheap. A trial found that fp-ts values are plain records, so they already work. Values from neverthrow are class instances, and need a small view.
+- Snoot counts the fences it did not select, and can fail on them.
+- Setup in a separate file is not in v1. It is the first item after v1.
+
+The owner then answered the remaining questions.
+
+- v1 supports four editors: Neovim, Zed, VS Code, and Helix. VS Code probably needs a small extension, and nobody has tried Zed.
+- v1 runs examples on Node 24, Node 26, Bun 1.5, and Deno 2.9.
+- Snoot may run a project's build command when the project configures one. Without it, an example that loads built files is unverified, and fails in CI.
+- An expected throw can also match the message.
+- `--only` runs the examples that match a title or a file.
+- `## ` writes a real line that starts with `# `.
+- Heald, Hodos, and the Effect checks in the skills repository try Snoot first.
+- The three risk experiments come before milestone 1.
+
+## Other languages
+
+On 2026-12-29 we compared the design with the documentation of eight tools: [Rust](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html), [Python](https://docs.python.org/3/library/doctest.html), [Elixir](https://ex-unit.hexdocs.pm/ExUnit.DocTest.html), [Go](https://pkg.go.dev/testing), [Julia](https://documenter.juliadocs.org/stable/man/doctests/), [Haskell](https://github.com/sol/doctest), [Scala's mdoc](https://scalameta.org/mdoc/docs/modifiers.html) and [D](https://dlang.org/spec/unittest.html). An agent read the pages and reported on them. The report did not cover all of the Python page.
+
+| Topic | Elsewhere | Snoot |
+| --- | --- | --- |
+| Expected result | Python, Go, Julia and Haskell compare printed text. Elixir compares values. Rust and D use assertions. | Compares values, like Elixir. This avoids most problems with spacing and print order. |
+| Expected compile error | Rust and Scala require a failure. Their pages describe no check of which error it was. | Requires the code and the place. |
+| Expected exception | Python and Elixir match the type and the message. Elixir accepts a trailing `...` for text that varies. | The first design matched the class only. v1 adds an optional message. |
+| Examples nobody checked | None of the pages describes a warning. Julia says that docstrings of an unlisted module do not run. | Counts them, and can fail. |
+| Skipping | Rust recommends a reason. | Requires a reason. |
+| Shared state | Julia and Haskell can share a scope. Rust runs each example in its own process. | Never shares. A long tutorial must repeat its setup. |
+| A real line that looks hidden | Rust writes `##` for a line that starts with `#`. | The first design had no escape. A Markdown heading inside a template string would lose its `# `, which changes the string. v1 adds `## `. |
+| Running a few examples | Elixir selects by function or tag. | The first design had no way. v1 adds `--only`. |
+| Updating expected results | Julia can rewrite them, and warns that it may change the wrong snippet. | Not planned for v1. Consider it later, as a change that the author reviews. |
+| Speed | Rust compiles compatible examples together since its 2024 edition, and lets an example opt out. | Checks in groups and runs one process for each example. Measure before pooling. |

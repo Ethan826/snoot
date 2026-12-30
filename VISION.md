@@ -50,15 +50,16 @@ In the editor, completing `double` should consult the same unsaved project the m
 
 | Proposed command | Contract |
 | --- | --- |
-| `snoot check` | Discover examples, check inferred types and verify expected diagnostics using the workspace compiler. Never execute example bodies. |
+| `snoot check` | Discover examples, check inferred types and verify expected diagnostics using the workspace compiler, TypeScript 6.0.x or 7.1.x. Never execute example bodies. |
 | `snoot test` | Run the same checks, then execute eligible examples. A failed check blocks execution. |
 | `snoot test --runtime bun` | Run the same examples through a named runtime adapter. |
+| `snoot test --only "Doubling"` | Run the examples whose title or file contains the text. `check` accepts it too. Finding none is an error. |
 | `snoot doc` | Produce a Markdown API reference and verify example coverage. Never execute examples. |
 | `snoot lsp` | Serve standard LSP over stdio and manage one TypeScript 7.1.x server per proxy instance. |
 
 Select a runtime explicitly in project configuration or on the command line. Without one, `test` should explain how to choose. The runtime running Snoot itself must not silently determine which runtime a package claims to support.
 
-Report the TypeScript version, project and resolution conditions. Report counts for discovered, checked, executed, expected failures and ignored examples. Distinguish “nothing discovered” from “all passed.” CI should fail on an empty selection unless explicitly allowed. Every failure should include the original path, line, column, example title and phase. A runtime failure also identifies the adapter.
+Report the TypeScript version, project and resolution conditions. Report counts for discovered, checked, executed, expected failures and ignored examples. Also count the code fences that Snoot did not select, by language, so that an unchecked `tsx` example is visible. An option makes chosen languages fail the run. Distinguish “nothing discovered” from “all passed.” CI should fail on an empty selection unless explicitly allowed. Every failure should include the original path, line, column, example title and phase. A runtime failure also identifies the adapter.
 
 ## What a fence means
 
@@ -76,12 +77,12 @@ Accept `typescript` as an alias for `ts`. Require one mode at most. Reject unkno
 
 ### Values and errors
 
-- **Value assertions.** A trailing `// => expression` on an expression statement or a single initialized `const` compares the observed value to a TypeScript expression in the same scope. Evaluate the subject once, then the expectation once. Use explicit `await` for promises. Start with `Object.is` for primitives and structural equality for arrays and plain records. Reject unsupported comparisons with a clear message. Never compare pretty-printed strings as a substitute for equality.
+- **Value assertions.** A trailing `// => expression` on an expression statement or a single initialized `const` compares the observed value to a TypeScript expression in the same scope. Evaluate the subject once, then the expectation once. Use explicit `await` for promises. Start with `Object.is` for primitives and structural equality for arrays and plain records. A project can also turn on comparison of `Option`, `Result` and `Exit` from Effect, and of `Result` from neverthrow. Snoot then uses the project's own copy of the library. Values from fp-ts need no setting, because its `Option` and `Either` are plain records. Reject unsupported comparisons with a clear message. Never compare pretty-printed strings as a substitute for equality.
 - **Type preservation.** Check the original example first. Also check the expectation in scope without letting its type influence inference for the subject. Preserve the original declaration and contextual typing. Point errors in the expectation at the comment text. A plain example without assertions still checks compilation and successful execution.
 - **Inferred types.** A `// ^? Type` marker under a binding asserts the inferred type at the caret. Compare types for identity in the example’s scope. A change to `any` must fail an expectation of `number`, and so must a dropped optional property. Aliases that display differently may still agree. Compiler display snapshots are outside v1.
 - **Negative examples.** In `compile_fail`, bind each `// expect-error TSnnnn` to the following statement, including multiline calls. For finer control place `// ^ expect-error TSnnnn` under the offending token. Require at least one expectation and a distinct matching diagnostic for each. Fail on wrong, extra or missing diagnostics, broken imports and suppression directives. See the [matching rules](ARCHITECTURE.md#checking-and-assertions).
-- **Expected throws.** In `should_throw`, mark exactly one final expression, for example `parse("bad") // throws SyntaxError`. Use explicit `await` for a rejection. Match a supported built-in error class. Loading, setup, teardown, harness failures and timeouts cannot satisfy the expectation. Keep imports outside the marked expression. This checks the observed exception, not its underlying cause.
-- **Isolation.** Each fence is an independent module with explicit imports, bindings and top-level await. No implicit previous fence, enclosing private names, test globals or automatic imports. Lines prefixed with `# ` participate in checking and execution but may be collapsed for display. Always expose the complete source, with those prefixes removed. Keep imports readers need visible.
+- **Expected throws.** In `should_throw`, mark exactly one final expression, for example `parse("bad") // throws SyntaxError`. Use explicit `await` for a rejection. Match a supported built-in error class. The message is optional: `// throws SyntaxError: Unexpected token...` also checks the text, and a trailing `...` accepts any ending. Without it, the whole message must match. Loading, setup, teardown, harness failures and timeouts cannot satisfy the expectation. Keep imports outside the marked expression. This checks the observed exception, not its underlying cause.
+- **Isolation.** Each fence is an independent module with explicit imports, bindings and top-level await. No implicit previous fence, enclosing private names, test globals or automatic imports. Lines prefixed with `# ` participate in checking and execution but may be collapsed for display. Always expose the complete source, with those prefixes removed. For a real line that starts with `# `, such as a heading inside a template string, write `## `. Snoot removes one `#`. A line that starts with more than one `#` always loses exactly one. Keep imports readers need visible.
 
 ## TSDoc and publication
 
@@ -177,7 +178,7 @@ The initial release includes check, test, documentation generation and the edito
 1. **Prove the source contract.** A single fixture package contains the two examples above, a hidden setup line, a throwing example, a check-only example and a documented exemption. Break the return value, widen the signature and remove the export separately. Verify the exact original positions and that failures occur for the intended reasons.
 2. **Prove portability.** Run identical portable fixtures under Node, Bun and Deno. Include relative imports, duplicate local names across fences, top-level await, timeout, failed import and a side effect that must never occur during checking or rendering.
 3. **Prove publication.** Generate the public reference from that package. Compare every published example with the tested source after display transformations. Exercise overloads, re-exports, output fences and multiple titled examples.
-4. **Prove editor behavior.** Replay real LSP traffic and test two configurable clients. Verify unsaved dependency edits, ordinary and embedded completion, diagnostic clearing, navigation, cancellation and restart. Confirm one upstream TypeScript process and measure the cost of overlays before claiming a performance win.
+4. **Prove editor behavior.** Replay real LSP traffic and test all four editors. Verify unsaved dependency edits, ordinary and embedded completion, diagnostic clearing, navigation, cancellation and restart. Confirm one upstream TypeScript process and measure the cost of overlays before claiming a performance win.
 
 ## Prior art
 
