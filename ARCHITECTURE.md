@@ -1,6 +1,6 @@
 # Snoot architecture
 
-Status — proposed for v1. [VISION.md](VISION.md) defines what authors see. This plan describes the boundaries to implement and the observations that would disprove the design. No implementation exists yet.
+This design is proposed for v1. [VISION.md](VISION.md) defines what authors see. This plan describes the boundaries to implement and the observations that would disprove the design. No implementation exists yet.
 
 ## One source of truth
 
@@ -16,7 +16,14 @@ editor buffers → same extraction and checks on a derived TS snapshot → LSP r
 
 Keep these boundaries inside one package initially. The core accepts facts that other layers have already read or decoded, and returns decisions. It never calls the compiler. File discovery, parsing, process execution, document rendering and protocol transport live outside it. Only the execution adapter runs examples. The CLI owns its compiler session. The proxy borrows the editor server’s session.
 
-An example record contains origin URI and revision, declaration and overload identity when available, opening range, language, mode, title, directives, raw text, complete TypeScript, display text and ordered mapping segments. A revision identifies content for checking. A stable virtual sibling path preserves resolution across edits. Reuse a path only after matching the origin unambiguously. Never shadow a real file or write into the source tree.
+An example record contains:
+
+- the origin URI, its revision, and the range where the fence opens
+- the declaration and overload it documents, when there is one
+- its language, mode, title, and directives
+- its raw text, complete TypeScript, and display text, with the ordered segments that map between them
+
+A revision identifies content for checking. A stable virtual sibling path preserves resolution across edits. Reuse a path only after matching the origin unambiguously. Never shadow a real file or write into the source tree.
 
 Parse actual documentation comments, then TSDoc blocks and fences. For guides use a Markdown parser that handles nesting and longer delimiters. Preserve source offsets before stripping comment prefixes. A literal `*/` terminates a TypeScript block comment even inside a sample string. Report a truncated selected fence and suggest escaping the slash in the string or moving the example to a guide. Never absorb adjacent program text.
 
@@ -30,19 +37,19 @@ Each layer may import only what its row allows. A check in the test suite enforc
 
 | Layer | Holds | May import |
 | --- | --- | --- |
-| `domain` | Example records, fence modes, revisions, spans and maps, assertion and verdict types, refusals, capability interfaces | `domain` |
+| `domain` | Example records, fence modes, revisions, spans, source maps, types for assertions and outcomes, refusals, capability interfaces | `domain` |
 | `features` | Select examples, bind directives, match diagnostics, plan runs, judge outcomes, project the documentation views, filter completions, merge diagnostics, step the editor session | `domain` |
-| `format` | Decode comments, fences, configuration, compiler diagnostics, runner reports and LSP messages into domain facts. Encode plans, Markdown and LSP replies. | `domain`, value types returned by `features` |
+| `format` | Decode comments, fences, configuration, compiler diagnostics, runner reports and LSP messages into domain facts. Encode run plans, Markdown pages, and LSP replies. | `domain`, value types returned by `features` |
 | `runtime` | Compiler sessions, child processes, files, clock, LSP transport | `domain` |
-| `program` | Effect services, Layers and wiring. Read facts, call the core, carry out what it returned. | `domain`, `features`, `format`, `runtime` |
-| `facade` | Plain-data entry points for check, test, doc and the editor session. No logic. | `features` and `format` through `program`, `domain` types |
+| `program` | Effect services and their Layers. Read facts, call the core, carry out what it returned. | `domain`, `features`, `format`, `runtime` |
+| `facade` | Plain-data entry points, one for each command and one for the editor session. No logic. | `features` and `format` through `program`, `domain` types |
 | `shell` | The command line and the stdio LSP endpoint. Holds the editor session state. | `facade` |
 | `harness` | The helper that runs inside a user's example. It is a separate program. | Nothing |
 
-- **Facts in, decisions out.** `runtime` reports that a process exited with a code or that a snapshot holds certain text. `features` decides what that means. `program` never compares a fence mode or chooses between two verdicts.
-- **Outside spellings stay in `format`.** LSP method names, process exit codes, runtime flags and compiler status values are decoded there. The fence words are Snoot's own vocabulary, defined once in `domain`. A `TSnnnn` code in a directive is the author's data.
-- **Errors belong to the layer that knows the cause.** Refusals are `domain` types built by `features`. Undecodable input is a `format` error. A failed process or lost connection is declared with its capability in `domain` and raised in `runtime`.
-- **Editor state is a step function.** `step(settings, state, event)` returns a new state and a list of actions, or a refusal. Events include edits, snapshot arrivals, query results, cancellations and upstream restarts. The shell keeps the state and `program` performs the actions. Interleavings become ordinary table tests, with no server and no timers.
+- Facts in, decisions out. `runtime` reports that a process exited with a code or that a snapshot holds certain text. `features` decides what that means. `program` never compares a fence mode or chooses between two verdicts.
+- Outside spellings stay in `format`. LSP method names, process exit codes, runtime flags and compiler status values are decoded there. The fence words are Snoot's own vocabulary, defined once in `domain`. A `TSnnnn` code in a directive is the author's data.
+- Errors belong to the layer that knows the cause. Refusals are `domain` types built by `features`. Undecodable input is a `format` error. A failed process or lost connection is declared with its capability in `domain` and raised in `runtime`.
+- Editor state is a step function. `step(settings, state, event)` returns a new state and a list of actions, or a refusal. Events include edits, snapshot arrivals, query results, cancellations and upstream restarts. The shell keeps the state and `program` performs the actions. Interleavings become ordinary table tests, with no server and no timers.
 
 A parser is pure only if it runs in process. If reading comments through the TypeScript 7 SDK needs the compiler process, `runtime` makes that call and `format` decodes the reply. Settle this in milestone 1.
 
@@ -50,10 +57,10 @@ A parser is pure only if it runs in process. If reading comments through the Typ
 
 Use the `effect` package, pinned to an exact 4.x version. The library's name is also the name of one of its types, so this plan writes "the `effect` package" for the library and `Effect` for the type that describes work to run.
 
-- **In `domain`, `features` and `format`, use its data types.** `Option` is ordinary absence. `Result` is an outcome whose failure the caller must see. Use `Match` for tagged unions, `Schema` to decode in `format`, and the package's array, order and record functions. Do not write our own `Option` or `Result`.
-- **Never build or run an `Effect` in the core.** `domain` and `features` import no `Effect`, `Layer`, `Context`, `Fiber` or `Stream` values. A capability interface in `domain` may name the `Effect` type through a type-only import. `runtime` and `program` define the services and Layers behind it.
-- **Outside the core, use `Effect` for work.** Child processes, timeouts, cancellation, scopes and concurrent requests are why we chose the package. Interruption must kill the child process and wait for its exit. Build one runtime in `program`.
-- **Never load `effect` inside a user's example.** The project under test may depend on another version. The harness has no dependencies.
+- In `domain`, `features` and `format`, use its data types. `Option` is ordinary absence. `Result` is an outcome whose failure the caller must see. Use `Match` for tagged unions, `Schema` to decode in `format`, and the package's array, order and record functions. Do not write our own `Option` or `Result`.
+- Never build or run an `Effect` in the core. `domain` and `features` import no `Effect`, `Layer`, `Context`, `Fiber` or `Stream` values. A capability interface in `domain` may name the `Effect` type through a type-only import. `runtime` and `program` define the services and Layers behind it.
+- Outside the core, use `Effect` for work. Child processes, timeouts, cancellation, scopes and concurrent requests are why we chose the package. Interruption must kill the child process and wait for its exit. Build one runtime in `program`.
+- Never load `effect` inside a user's example. The project under test may depend on another version. The harness has no dependencies.
 
 Composition keeps the types of both failures:
 
@@ -88,12 +95,12 @@ Create a directory when its first module lands. The table does not call for empt
 
 Use the workspace TypeScript SDK for CLI and editor, initially targeting the tested 7.1 family. Record its exact version. Probe required capabilities at startup. Unsupported checking fails explicitly. Missing editor capabilities leave ordinary editing functional. Pin a compiler for reproducible fixtures and run a second supported version before widening compatibility claims.
 
-1. Group virtual modules by configured project. Check diagnostics on the original complete TypeScript before injecting helpers. Keep project, parsing, resolution and generated-code errors separate from expected example errors.
-2. Parse directives from comment tokens. Ignore marker-shaped strings. Bind a leading error directive to the next statement in the same block, from its first token through its end, excluding trailing trivia. Reject a directive with no following statement in its block. Consecutive directives share that target. A caret points to the token under it on the preceding source line in the de-prefixed text. Reject a caret on whitespace, an ambiguous tab alignment or a missing target.
-3. For each `compile_fail` block consume matching code and start positions once, matching token targets before statement targets. For a repeated code require the same number of distinct diagnostics. A diagnostic belongs to the smallest selected token or statement containing its start. Do not count related-information notes. Reject syntax errors, missing exports, unresolved modules, suppressions and orphan directives independently. Two calls in one statement can still produce the same error. Use token targets to distinguish them. A missing export stays a rejected failure even when the author expects TS2305, so v1 cannot document that a name is private. Never execute negative blocks.
-4. Test each `^?` expectation with a generated type-only probe, judged by ordinary diagnostics. This needs no type-query API. Compare by identity, using the conditional-type form `(<T>() => T extends A ? 1 : 2)`, because mutual assignability is too weak. In a TypeScript 7.1.2 trial, assignability accepted a dropped optional property, a nested `any`, a top-level `any` and a changed `readonly`. Identity rejected all four, ignored union order and told `42` from `number`. Identity also rejects `{ a: 1 } & { b: 2 }` against `{ a: 1; b: 2 }`, so the author must write the type in its inferred form. Report both types on failure. Reject ambiguous bindings and invalid expected types. Prove that adding the probe does not change the type of the original binding.
-5. Validate value expectations in a separate pass. Never pass the expected value as contextual input to the original expression. Instrument once for runtime and preserve evaluation order, binding scope and top-level await. Reject an unsupported transform at its original range.
-6. For `should_throw`, keep imports and setup outside a narrow catch around the final marked expression. Match the named built-in constructor in the example realm via `instanceof`. Start with Error, TypeError, RangeError and SyntaxError. Validate outside the catch. Reject direct dynamic import in the marked expression. A library can itself throw a matching error for another reason. No claim of causal attribution is possible.
+1. Group virtual modules by configured project. Check diagnostics on the original complete TypeScript before injecting helpers. Report errors in the project, in parsing, in module resolution, or in generated code separately from the errors an example expects.
+2. Parse directives from comment tokens. Ignore marker-shaped strings. Bind a leading error directive to the next statement in the same block, from its first token through its end. Trailing whitespace and comments do not count. Reject a directive with no following statement in its block. Consecutive directives share that target. A caret points to the token under it on the preceding source line in the de-prefixed text. Reject a caret on whitespace, an ambiguous tab alignment or a missing target.
+3. For each `compile_fail` block use each diagnostic once. Match its code and start position against token targets first, then statement targets. For a repeated code require the same number of distinct diagnostics. A diagnostic belongs to the smallest selected token or statement containing its start. Do not count related-information notes. Reject each of these on its own: a syntax error, a missing export, an unresolved module, a suppression comment, and a directive with no target. Two calls in one statement can still produce the same error. Use token targets to distinguish them. A missing export stays a rejected failure even when the author expects TS2305, so v1 cannot document that a name is private. Never execute negative blocks.
+4. Test each `^?` expectation with a generated type-only probe, judged by ordinary diagnostics. The probe avoids the type-query API. Compare by identity, because mutual assignability is too weak. The conditional type `(<T>() => T extends A ? 1 : 2)` tests identity. In a TypeScript 7.1.2 trial, assignability accepted a dropped optional property, a nested `any`, a top-level `any` and a changed `readonly`. Identity rejected all four, ignored union order and told `42` from `number`. Identity also rejects `{ a: 1 } & { b: 2 }` against `{ a: 1; b: 2 }`, so the author must write the type in its inferred form. Report both types on failure. Reject ambiguous bindings and invalid expected types. Prove that adding the probe does not change the type of the original binding.
+5. Validate value expectations in a separate pass. Never pass the expected value as contextual input to the original expression. Instrument once for runtime. Preserve evaluation order, the scope of each binding, and top-level await. Reject an unsupported transform at its original range.
+6. For `should_throw`, keep imports and setup outside a narrow catch around the final marked expression. Match the named built-in constructor with `instanceof`, inside the process that runs the example. Start with `Error`, `TypeError`, `RangeError`, and `SyntaxError`. Validate outside the catch. Reject direct dynamic import in the marked expression. A library can itself throw a matching error for another reason. No claim of causal attribution is possible.
 
 ## Execution and publication
 
@@ -139,12 +146,12 @@ Each row names a milestone and a test that must be able to fail. All five milest
 
 | Milestone | Acceptance evidence | Deliberate failure |
 | --- | --- | --- |
-| 1. Discovery and check | CLI checks the public example and inference, maps precise locations and distinguishes zero selected from all ignored | Widen the return to `any`, drop an optional property, move TS2345 to a neighboring statement, add a surplus error, put two errors of one code in one statement, add `@ts-expect-error`, or cut a fence with `*/`. Remove the package export and confirm the failure names the missing export. |
-| 2. Runtime | Same portable examples pass on Node, Bun and Deno, with independent consumer checks | Select a wrong conditional build, change source without rebuilding, move a relative import, throw the expected class during setup, use an import that fails only under Deno, forge stdout, hang, or leave a child process running |
+| 1. Discovery and check | The CLI checks the public example and its inferred types. Locations are exact. Its report tells zero selected examples from all ignored. | Widen the return to `any`, drop an optional property, move TS2345 to a neighboring statement, add a surplus error, put two errors of one code in one statement, add `@ts-expect-error`, or cut a fence with `*/`. Remove the package export and confirm that the message identifies the missing export. |
+| 2. Runtime | The same portable examples pass on all three runtimes, with independent consumer checks | Select a wrong conditional build, change source without rebuilding, move a relative import, throw the expected class during setup, use an import that fails only under Deno, forge stdout, hang, or leave a child process running |
 | 3. Docs | Recheck full copies, match overloads and render hidden setup accessibly | Swap overloads, drop a required hidden import, publish a stale revision, or cause a side effect during `check` or `doc` |
-| 4. Editor | Completion, diagnostics and definition in two configurable clients with one upstream server | Interleave edits under a controlled upstream delay, edit only a dependency, refresh a tsconfig, collide bidirectional request IDs, remove a fence during pull, offer a completion with an extra edit, or restart upstream |
+| 4. Editor | All three editor features work in two configurable clients with one upstream server | Interleave edits under a controlled upstream delay, edit only a dependency, refresh a tsconfig, collide bidirectional request IDs, remove a fence during pull, offer a completion with an extra edit, or restart upstream |
 | 5. Release | Repeatable matrix with exact SDK and runtime versions, resource measurements and declared limitations | Mix revisions, omit an advertised runtime, run an unsupported TypeScript version, or substitute a different compiler silently |
 
-Add generated tests for round trips over retained text and for safe rejection of unmappable edits. Include astral characters under UTF-8 and UTF-16 positions, combining marks, CRLF, tabs, blank lines and longer Markdown fences. Every regression gets a minimized fixture. Defer auto-import, rename, references, custom themes, pooling and separate-server fallback until measured demand justifies them.
+Add generated tests for round trips over retained text and for safe rejection of unmappable edits. Include tabs, blank lines, CRLF, longer Markdown fences, and characters with combining marks. Test astral characters under both UTF-8 and UTF-16 positions. Every regression gets a minimized fixture. Defer these until measured demand justifies them: auto-import, rename, references, custom themes, process pools, and a separate fallback server.
 
 Some acceptance runs need more than an agent's sandbox: npm access, the three runtimes, two real editors and a large workspace. Name who runs each before its task opens.

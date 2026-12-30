@@ -52,3 +52,9 @@ Tarlatan operation `my9i1u6i-m9q7gv` reviewed an earlier draft of these document
 1. Which two editors must v1 support?
 2. Which versions of TypeScript, Node, Bun and Deno must v1 support?
 3. May Snoot run a project's build command before testing? The plan assumes it may, when configured.
+4. What should Snoot do in a project that uses TypeScript 6.0.3? Hodos, Heald, Cringle and Tarlatan all do today, partly because typescript-eslint does not accept 7. Snoot could run on the project's 6.0.3, bring its own 7.1, or refuse. Its own 7.1 could disagree with the project's build, and a refusal would shut out all four. This plan assumes 7.1.x.
+5. Should setup be allowed in a separate file? Hidden `# ` lines work on a rendered page. Agents read some Markdown raw, so each hidden line there costs them attention. A setup file matched to an example's title would avoid that.
+6. Should `// =>` compare Effect values? The vision allows primitives, arrays and plain records. Most examples in Effect projects return `Option`, `Result` or `Exit`. The harness may not load `effect` itself, so an opt-in comparison would have to use the project's own copy.
+7. Should Snoot count the code fences that it did not select, by language, and offer to fail on them? Otherwise a `tsx` fence that nobody checks appears in no report. The recommendation is yes.
+
+Questions 4 to 7 came from the Skills session on 2026-12-29. It suggested Heald and its own Effect checks as early users. The owner has not agreed to either.
