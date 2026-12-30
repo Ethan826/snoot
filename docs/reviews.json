@@ -70,11 +70,11 @@
       "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. No auditor has read the text since then. The owner chose this order and accepted the text as it stands."
     },
     "docs/tasks/m1b-read-comments.md": {
-      "sha256": "55b6ead4caa1840138ef276b414b00f50f0ab29163c9dc52611b27e9af7f1954",
+      "sha256": "00083f41e5250f8965e7ac56c11ee17b710702665b9bd8986b5303b862a85b16",
       "size": "XL",
       "result": "accepted by the owner",
       "date": "2026-12-30",
-      "note": "One round, in which one auditor read the text as its builder and asked 16 questions. The text was then rewritten, and no auditor has read the new text. The owner accepted it for a review by Codex, and a cleanup comes after that."
+      "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. No auditor has read the text since then. The owner chose this order and accepted the text as it stands."
     }
   },
   "awaiting": {}

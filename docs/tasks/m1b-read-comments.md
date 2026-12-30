@@ -1,6 +1,6 @@
 # M1b: find the examples in a documentation comment
 
-This is a draft. Ethan Kent, the owner of Snoot, has not approved it for implementation.
+Ethan Kent, the owner of Snoot, approved this task for implementation on 2026-12-30.
 
 The owner decides what Snoot does. The coordinator runs Tarlatan, the tool that starts each agent. The implementer writes the code.
 
@@ -28,7 +28,7 @@ Use `readFences` and `decideFence` from M1a. Do not write a second reader of Mar
 
 In the code of M1a, only an example with no mode has a title, because a name needs the marker. In a comment, an example with any mode can have a title. Move the title in `src/domain/decision.ts` from the ordinary example to the selected fence. This is the only change to the types of M1a. A fence that Snoot passes over still has no title.
 
-These parts of the result have a use: the report shows the offset and the title, `--only` selects by the title, and the code of M1c will build the TypeScript from the content lines. Do not add a part that no later task uses.
+These parts of the result have a use. In M1g, the report shows the offset and the title, and `--only` selects by the title. In M1c, the code builds the TypeScript and its map from the text, the offset, and the spaces of each content line. The prefixes that this task removes are the characters of the file between one content line and the next, so M1c does not need them in the result. Do not add a part that no later task uses. M1g also gives the advice about `*/` inside an example. This task returns only `NeverClosed` there.
 
 ## The lines of a comment
 
@@ -44,13 +44,17 @@ Every offset in the result is a position in the file. An offset that `readFences
 A block tag divides the comment into parts. TSDoc has these block tags: `@decorator`, `@defaultValue`, `@deprecated`, `@example`, `@param`, `@privateRemarks`, `@remarks`, `@returns`, `@see`, `@throws`, and `@typeParam`. Upper and lower case are the same.
 
 - A tag starts at the start of a line or after a space or a tab. A space, a tab, or the end of the line follows its name.
-- A tag inside a fence is not a tag. If nobody closed the fence, every tag after its opening line counts as inside it, because Snoot refuses the comment anyway.
+- A tag inside a fence, or on the opening line of a fence, is not a tag. If a fence is unclosed, no tag after it counts, even after the end of the quote or list that the fence is in. Snoot refuses that fence, so the run fails.
 - A tag in inline code is not a tag. A tag is in inline code if its line has an odd number of backticks before the tag, and at least one after it.
-- A tag right after a backslash is not a tag.
+- A tag in an HTML comment is not a tag, so an author can leave out an example. The tag is in a comment if the last `<!--` before it in its part has no `-->` between it and the tag, and the documentation comment has a `-->` after the tag.
 - An example ends at the next block tag. Other tags, such as `@public` or a tag that TSDoc does not know, do not end it.
-- The title is the rest of the line of the tag, without the spaces and tabs around it. If nothing is left, the example has no title. If the rest of the line starts with an opening line of a TypeScript fence, the example has no title, and Snoot refuses the line. Other text is a title, even if backticks follow it or if it is the opening line of another language.
+- The title is the text after the tag, up to the end of the line or the next block tag on the same line, without the spaces and tabs around it. If nothing is left, the example has no title. If the rest of the line starts with an opening line of a TypeScript fence, the example has no title, and Snoot refuses the line. Other text is a title, even if backticks follow it or if it is the opening line of another language.
 
-A part starts at the `@` of its tag and ends before the `@` of the next block tag. The first part starts at the beginning of the comment and has no tag. Read each part with `readFences` as a page of its own. A list or an HTML block then ends at the next block tag, so that Markdown before a tag does not change how the fences after it are read. To find where a part ends, read from its start to the end of the comment, and take the first block tag that is not inside a fence.
+A part starts at the `@` of its tag and ends before the `@` of the next block tag, or at the end of the comment. The first part starts at the beginning of the comment and has no tag. Read each part with `readFences` as a page of its own. A list or an HTML block then ends at the next block tag, so that Markdown before a tag does not change how the fences after it are read.
+
+To decide whether a tag is inside a fence, read the text from the start of the part up to the tag with `readFences`. The tag is inside a fence if the last fence of that text is unclosed. The result of `readFences` needs no change for this.
+
+The work must grow in step with the length of the comment. When a tag is inside a fence, do not read again up to each later tag. Read twice as much text as before, until the fence is closed or the comment ends, and then go on after the fence. The number of characters that `readFences` reads is at most ten times the length of the comment.
 
 ## The decision
 
@@ -58,19 +62,20 @@ A part starts at the `@` of its tag and ends before the `@` of the next block ta
 | --- | --- |
 | A closed fence in an example | The decision of `decideFence`, with a title if it is selected or refused |
 | A closed fence outside an example, in which no TypeScript opening line is hidden | Passed over, with its language, even if its opening line has problems |
-| A closed fence outside an example, in which a TypeScript opening line is hidden | Refused, with `HidesExample` only |
+| A closed fence outside an example, in which a TypeScript opening line is hidden | Refused, with one `HidesExample` for each hidden line, in the order of M1a2, and no other problem |
 | A `ts` fence in an example that nobody closed | Refused, with `NeverClosed` and every problem of its opening line |
 | Any other fence that nobody closed | Refused, with `NeverClosed` only |
 | A failed opening, anywhere in the comment | Refused, with `NotOpened` |
 | `@example`, then spaces or tabs, and then an opening line of a TypeScript fence on the same line | Refused, with `NotOpened`, at the first backtick or tilde |
 
-The title of a selected or refused fence is the first name on its opening line that is not blank. Otherwise it is the title of its example. Read a name only from the opening line of a TypeScript fence.
+The title of a selected or refused fence is the first name on its opening line that is not blank. Otherwise it is the title of its example. Read a name only from the opening line of a TypeScript fence, `ts` or `typescript`. A failed opening in an example, and an unclosed fence of another language in an example, have the title of the example. The refusal of an opening line on the line of the tag has no title. A fence outside an example has a title only if it is refused and has a name.
 
 When the opening line is on the line of the tag, the line that the author meant to close the fence opens another one. That fence is often unclosed, or has a hidden opening line, and is then refused too. Report each refusal.
 
 ## Input domain
 
-- `readComment` takes any text and any offset. It returns `Option.none()` if the text is not one whole documentation comment: `/**`, then text without `*/`, and then `*/`. The text `/**/` is not one. TypeScript never gives M1e any other text.
+- `readComment` takes any text, and any offset that the schema `Offset` accepts. The offset and the length of the text add up to a safe integer. M1e gets both from a file, so no other value can occur.
+- `readComment` returns `Option.none()` if the text is not one whole documentation comment: `/**`, then text that does not start with `/` and does not contain `*/`, and then `*/`. So `/**/` is not one, and neither is `/**/ x */`. The comment `/***/` is one, and it is empty.
 - TypeScript ends a comment at the first `*/`, even inside an example. The text that M1e passes then stops inside the fence, so nobody closed the fence, and Snoot refuses it.
 - The tag `@examples` does not start an example, and does not end one.
 - Snoot does not read `tsdoc.json` in this task, so a block tag that a project defines does not end an example.
@@ -83,8 +88,9 @@ When the opening line is on the line of the tag, the line that the author meant 
 4. Owner, 2026-12-30: refuse every fence that nobody closed, in any language, in a comment and on a Markdown page.
 5. Owner, 2026-12-30: refuse a TypeScript fence that starts on the line of the tag.
 6. Owner, 2026-12-30: use the name on the opening line, and not the title of the example, if there are both.
-7. Coordinator, 2026-12-30: follow CommonMark for fences, including fences of tildes, which TSDoc does not read as fences.
-8. Coordinator, 2026-12-30: a tag that is not one of TSDoc's block tags does not end an example, so Snoot checks more fences.
+7. Coordinator, 2026-12-30: follow CommonMark for fences. TSDoc does not read a fence of tildes, a fence of four backticks, or an indented fence, and it reads a fence right after an HTML tag, which Snoot refuses.
+8. Coordinator, 2026-12-30: a tag that is not one of TSDoc's block tags does not end an example, so Snoot checks more fences. TSDoc does the same.
+9. Owner, 2026-12-30: a tag in an HTML comment does not start an example. TSDoc starts one there.
 
 ## Tests
 
@@ -105,11 +111,18 @@ These rows test `readComment`. Put the comment after some other text in the file
 | A title with spaces and a tab around it, and a tag with no title | Keeps the spaces, or gives an empty title |
 | `@Example` | Compares the case |
 | Text and then `@example` in the middle of a line | Looks for tags only at the start of a line |
-| `@examples`, `me@example`, `(@example`, and `\@example` | Finds the letters anywhere |
+| `@examples`, `me@example`, `(@example`, and `\@example`, each with a fence on the next line | Finds the letters anywhere, and selects the fence |
+| Each block tag of the list, after an example and before a fence | Leaves out one tag of the list |
+| A block tag before a tab, and one at the end of a line, with LF, CRLF, and a lone CR | Looks only for a space after the tag |
+| `@example T @param x` on one line, and then a fence | Takes the rest of the line as the title, or selects the fence |
 | `@examples` after an example with a title, and then a fence | Ends the example, or changes its title |
-| `` `@example` `` and `` `a @example b` `` | Finds a tag in inline code |
-| `` `a` @example `b` ``, and one backtick before `@example T` | Finds no tag after a backtick |
+| `` `a @example b` ``, and then a fence | Finds a tag in inline code |
+| `` `a` @example `b` ``, and one backtick before `@example T` with no backtick after it, each with a fence | Finds no tag after a backtick |
+| `<!--`, `@example T`, a `ts` fence, and `-->`, each on its own lines | Finds a tag in the comment |
+| The same without `-->` | Finds no tag after `<!--` |
 | A fence with the lines `@Component` and `@example no`, and then a second fence | Ends the example inside the first fence |
+| A fence with `@example no` on its opening line, and an empty closed fence right before `@example T` | Looks only at the content lines of a fence |
+| A quoted fence that nobody closed, and then `@example T` with a fence outside the quote | Finds the tag after the quote ends |
 | The same comment with fences of tildes | Finds the tags before the fences |
 | Two examples, each with two fences | Gives every fence the first title, or the last |
 | An example, then `@param` with a fence | Leaves the example open to the end of the comment |
@@ -117,12 +130,14 @@ These rows test `readComment`. Put the comment after some other text in the file
 | `<p>` on the line before `@example` | Reads the whole comment as one page |
 | `@example <p>` right before a fence, and `@example` right before a fence indented by four spaces | Starts the part after the tag, or on the next line |
 | A list item on the line before `@example`, and then a fence indented by two spaces with a content line that is not indented | Reads the whole comment as one page |
-| Under `@remarks`, a `js` fence that nobody closed, and then `@example` with a `ts` fence | Reports a closed `js` fence and nothing else |
-| `@example` with `` ```ts `` after it on the same line, and with `~~~typescript` | Takes the opening line as the title, or reports only one refusal |
-| `@example My title`, and then `` ```ts `` on the same line | Looks for the backticks anywhere in the line |
-| `@example` with `` ```tsx `` after it on the same line | Refuses the opening line of any language, or gives the example no title |
+| Under `@remarks`, a `js` fence that the author forgot to close, and then `@example` with a `ts` fence | Reports a closed `js` fence and nothing else |
+| The same without the last closing line | Reports `HidesExample`, or passes over the fence |
+| `@example` with `` ```ts `` after it on the same line, a content line, and `` ``` ``, and the same with `~~~typescript` and `~~~` | Takes the opening line as the title, or reports only one of the two refusals |
+| `@example My title`, and then `` ```ts `` on the same line, a blank line, and a `ts` fence | Refuses the line of the tag, or gives the fence no title |
+| `@example` with `` ```tsx `` after it on the same line, a blank line, and a `ts` fence | Refuses the opening line of any language, or gives the fence no title |
 | A comment that ends inside a fence | Says that the author closed the fence |
-| Text that starts with `/*` or `//`, text with no `*/`, text with `*/` before its end, and `/**/` | Returns an empty list, or reads a part of the text |
+| Text that starts with `/*` or `//`, text with no `*/`, text with `*/` before its end, `/**/`, and `/**/ x */` | Returns an empty list, or reads a part of the text |
+| `/***/` and `/** */` | Returns `Option.none()` |
 
 These rows test `decideCommentFence`:
 
@@ -132,17 +147,19 @@ These rows test `decideCommentFence`:
 | A closed `ts` fence outside an example | Selects it |
 | The same fence with two unknown words | Refuses it |
 | A `ts` fence with an unknown word and a `js` fence, neither closed, in an example and outside one | Passes over one of the four, or reports the word outside an example |
-| A closed fence with a hidden opening line, in an example and outside one | Passes over it outside an example |
+| A closed `ts` fence with an unknown word and two hidden opening lines, in an example and outside one | Passes over it outside an example, reports the word there, or reports only the first line |
 | A failed opening in an example, and outside one | Passes over one of the two |
 | A title, and a different name on the opening line | Takes the title of the example |
 | A title, and a blank name | Gives a blank title, or none |
+| A title, a blank name, and then a good name | Looks only at the first name |
+| A failed opening and an unclosed `js` fence in an example with a title | Gives no title |
 | A refused fence in an example with a title and no name | Drops the title |
 
 Add three properties:
 
-- For any text and offset, `readComment` returns a value. For any value that the schema of its result accepts, `decideCommentFence` returns a decision. Show that each test can fail with a version that throws.
-- Build a comment from parts whose answers are known: a summary, and examples and other blocks with fences that Snoot selects, passes over, and refuses. Vary the indentation, the stars, and the line endings. While building, record every offset, title, content line, and decision. Do not compute the record with `readComment`, `readFences`, or micromark.
-- Take a Markdown page with no block tag, no `*/`, and no byte order mark at its start. Put ` * ` before each line and read the comment. The fences are the same as those of `readFences` on the page, except for their offsets. The second property checks the offsets.
+- For any text, and for any whole comment that the generator builds around any text without `*/`, `readComment` returns a value. For any value that the schema of its result accepts, `decideCommentFence` returns a decision. Show that each test can fail with a version that throws.
+- Build a comment from parts whose answers are known: a summary, and examples and other blocks with fences that Snoot selects, passes over, and refuses. Vary the indentation, the stars, and the line endings, and put an emoji in the text before the comment. Every comment has at least two block tags. While building, record every offset, title, content line, and decision. Do not compute the record with `readComment`, `readFences`, or micromark.
+- Take a Markdown page with no block tag, no `*/`, and no byte order mark at its start. Put ` * ` before each line and read the comment. The fences and the failed openings are the same as those of `readFences` on the page in every field, except for the offsets. The second property checks the offsets.
 
 ## Rules
 
@@ -150,15 +167,17 @@ The rules of [M1a](m1a-find-fences.md#rules) apply here too. Change the tests of
 
 - A test must not depend on luck. If a test needs a kind of input, build that kind into every input that it generates.
 - No pattern may repeat a group over a text of any length, because the search then fails on a very long line. Test `readComment` with a line of 12 million list markers before a fence, and with a title of 12 million characters.
+- The title moves in `src/domain/decision.ts`. Change the three selected fences in `test/domain/decisions.ts`, and the expected values and the two examples in `test/program/page-plan.ts`. Correct the comment of `PassedOver`, because a TypeScript fence outside an example is passed over too.
 
 ## Before the session opens
 
 The coordinator does the steps that M1a lists, and also these:
 
 1. Name the later task that uses each part of the result. If no task uses a part, remove it from this document.
-2. Write the scripts that compare the finished code with random comments, and list what each script leaves out.
+2. Write the scripts that compare the finished code with random comments, and list what each script leaves out. One script is a separate version of these rules. The coordinator has written it, and it agrees with TSDoc 0.17.1 on the titles of 79,831 of 80,000 random comments. In each difference that the coordinator read, an HTML tag was right before a fence.
 
 ## Done when
 
 - The conditions of [M1a](m1a-find-fences.md#done-when) are met for the tables and properties here.
-- The coordinator has compared the code with TSDoc 0.17.1 on random comments. For each example that has a fence, Snoot and TSDoc agree on where the example starts and on its title. The coordinator lists each kind of difference, and rulings 5 and 7 or the rule for backslashes explain it. The comparison runs outside the repository, because TSDoc is not a dependency. It cannot check an example without a fence, because `readComment` does not return one.
+- The coordinator has compared the code with TSDoc 0.17.1 on at least 40,000 random comments, outside the repository, because TSDoc is not a dependency. Each example of a comment has a title of its own and a fence, so that the titles show which examples each program found. The two lists of titles are the same, or a difference comes from ruling 5, 7, or 9. The coordinator records the seed, and counts the comments and the examples for each kind of difference.
+- The coordinator has counted the characters that `readFences` reads for a comment with 10,000 tags, and for one with 10,000 tags inside one fence. Both counts are at most ten times the length of the comment.
