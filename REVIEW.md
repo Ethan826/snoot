@@ -1,6 +1,6 @@
 # Snoot design decisions
 
-This file has the decisions that Ethan Kent, the owner of Snoot, has made about the design, and the answers to each review of it. Agents working for the owner wrote the answers, and "we" means those agents. [VISION.md](VISION.md) says what authors see, and [ARCHITECTURE.md](ARCHITECTURE.md) is the plan. Tarlatan is the tool that ran the reviews, and each review has an operation number in its log.
+This file has the decisions that Ethan Kent, the owner of Snoot, has made about the design, and the answers to each review of it. Agents working for the owner wrote the answers, and "we" means those agents. [VISION.md](VISION.md) says what authors see, and [ARCHITECTURE.md](ARCHITECTURE.md) is the plan. Tarlatan is the tool that ran the reviews. The log of Tarlatan has an operation number for each review.
 
 ## Decisions on 2026-12-29
 
@@ -41,7 +41,7 @@ Claude reviewed [the vision](VISION.md) at commit `24b3510`, in operation `my9hr
 
 | Finding | Response | Reason and action |
 | --- | --- | --- |
-| T1 | Reject | The finding was about the questions that Tarlatan gave the reviewer, so Snoot needed no change. |
+| T1 | Reject | The finding was about the questions that Tarlatan gave the reviewer, so we did not change Snoot. |
 | T2 | Reject | The reviewer doubted that some TypeScript calls exist. We had already used them in TypeScript 7.1.2. Later versions can differ, so Snoot checks for the calls when it starts, and leaves ordinary editing alone if they are missing. |
 | T3 | Accept | The core does not depend on a runtime. Snoot resolves imports as each runtime does. |
 | T4 | Accept | Discard old results whenever a project changes. Limit how many snapshots Snoot keeps, even while a request is slow. |
@@ -64,9 +64,9 @@ Claude reviewed an earlier draft of these documents, in operation `my9i1u6i-m9q7
 | F2 | Accept | Find out whether a snapshot can be out of date. We have since found that it can, and [how to tell](research/README.md). |
 | F3 | Accept | Each milestone has its own tasks and reviews. |
 | F4 | Accept | Run the project's build command first. In CI, fail if Snoot cannot show that the built files are new. |
-| F5 | Accept | In the first design, Snoot accepted an inferred type if each type could be assigned to the other. We tried that rule, and TypeScript accepted a type that had lost an optional property. Require the same type instead. |
+| F5 | Accept | In the first design, Snoot compared the type that the author wrote with the type that TypeScript inferred, and accepted them if each could be assigned to the other. We tried that rule, and TypeScript accepted a type that had lost an optional property. Now the two types must be identical. |
 | F6 | Accept | Compile the core without the types of Node and the web. We tried this, and TypeScript then rejected `fetch`, `process`, and `setTimeout` in the core. |
-| F7 | Accept | The milestone table now has the harder tests that the reviewer asked for. |
+| F7 | Accept | The milestone table now has harder tests, such as adding a surplus error to an example, or changing the source without rebuilding. |
 | F8 | Reject | The reviewer read `import.meta.vitest` as code inside an example. It is a word on the opening line of the fence, as the README of @effect/doctest 4.2.2 shows. The vision now says where the word goes. |
 | F9 | Partial | Snoot looks for the statement of an expected error inside the same block. In v1, an author cannot expect the error for a missing export. |
 | F10 | Accept | `snoot test` writes a result file, and `snoot doc` reads it. |
@@ -107,7 +107,23 @@ Codex reviewed the first task of milestone 1, in operation `my9kanqu-q48riv`, an
 
 The task now covers Markdown pages. A later task, M1b, will cover comments.
 
-Before the next review, we tried more pages with micromark 4.0.3 and found two ways to miss a fence. If a page starts with a byte order mark, every position is one too small, and Snoot would read the wrong language. If a line fails to open a fence and the text below it is underlined with `---`, micromark reads a heading, and the task told the implementer to search only paragraphs. The task now covers both.
+Before the next review, we tried more pages with micromark 4.0.3 and found two ways to miss a fence. If a page starts with a byte order mark, every position from micromark is one too small, and Snoot would read the wrong language. If a line fails to open a fence and the text below it is underlined with `---`, micromark reads a heading, and in the task we had written that only paragraphs need a search. The task now covers both.
+
+## Fifth and sixth reviews
+
+Codex reviewed the first task twice more, in operations `my9ldcpg-gootcv` and `my9ltswt-w0m2v1`, and asked for changes both times. In the fifth review, Codex also found a mistake in our work. We had tried micromark on 20,000 random texts and reported that every position was right. Our script compared each piece of text with itself, so it could not have found a wrong position. We wrote a new script that builds each page from parts with known positions, and micromark was right on 20,000 random pages. We describe both scripts [with the results](research/README.md).
+
+The owner then made three decisions:
+
+- When a line fails to open a fence, Snoot does not try to recover an example that micromark misses because of that line. The run fails, and Snoot finds the example after the author fixes the line.
+- Snoot refuses a line such as `` ```ts sample ``` ``. On the page, the line appears as inline code, but the author may have meant an example. An author who wants inline code can use single backticks.
+- Codex does not review this task again before the implementation. The problems in the sixth review were narrower than those in the fifth. We expect to find the rest when we run the tests and review the code.
+
+We answered the other findings by changing [the task](docs/tasks/m1a-find-fences.md). Most of the changes make a rule exact or a test stronger. Three of the changes affect the design:
+
+- The code in `format` splits an opening line into words, and the code in `features` decides what the words mean.
+- When an indented fence has a line that starts with a tab, part of the tab can belong to the content. Markdown counts that part as spaces. Snoot records the number of spaces apart from the text, because the spaces are not characters of the page.
+- No task covered MDX, which v1 includes. M1h now does, and the owner has to approve a parser first.
 
 ## Other languages
 
@@ -119,7 +135,7 @@ On 2026-12-29 we compared the design with the documentation of eight tools: [Rus
 | Expected compile error | Rust and Scala require that the example does not compile. Their pages do not say that the tools check which error occurred. | Checks the code of the error and its place. |
 | Expected exception | Python and Elixir compare the type and the message. In Elixir, an author can end the message with `...` if the rest varies. | Compares the class, and the message if the author gives one. |
 | Examples that nobody checked | None of the pages describes a warning. Julia says that it does not run the examples of a module that the author did not list. | Counts them, and has a setting to fail on them. |
-| Skipping | Rust recommends that authors give a reason. | Requires a reason. |
+| Skipping | The Rust documentation recommends that authors give a reason. | Requires a reason. |
 | Shared state | In Julia and Haskell, examples can share variables. Rust runs each example in its own process. | Never shares. In a long tutorial, the author has to repeat the setup. |
 | A real line that looks hidden | In Rust, an author writes `##` for a line that starts with `#`. | Uses `## ` in the same way. Without this rule, a Markdown heading inside a template string would lose its `# `. |
 | Running a few examples | Elixir selects by function or tag. | Selects by title or file, with `--only`. |
