@@ -12,7 +12,8 @@ call that person the owner.
 If VISION.md and ARCHITECTURE.md say different things about what Snoot does,
 follow VISION.md, and tell the owner about the conflict.
 
-There is no working tool yet. `src` has one small module.
+There is no working tool yet. `src` has the code that finds the fences in a
+Markdown page.
 
 ## Commands
 
@@ -27,6 +28,16 @@ Before a commit, `bun run verify` must pass.
 
 When a rule comes from a table, generate its tests from the whole table. We once
 tested a few chosen cases of the layer table, and missed three gaps.
+
+Before you ask for a piece of data in a task, name the code that will use it.
+If nothing will use it, leave it out. In the first task, we required the
+content of unclosed fences, which no code needed. We then found three bugs in
+the code that read that content, and paid for an extra round of corrections.
+
+When you report the result of a check, say what the check leaves out. We once
+compared the lines of each fence with the output of micromark and reported no
+differences. The comparison ignored blank lines at the end of a fence, and two
+bugs were there.
 
 ## Architecture
 

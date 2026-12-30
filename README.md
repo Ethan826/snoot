@@ -2,8 +2,8 @@
 
 Snoot will check the TypeScript examples in your documentation, run them, and
 publish the ones that passed. It isn't usable yet. This repository has the
-design, the project's checks, and one small module. The module lists the words
-that an author can write after `ts` to change what Snoot does with an example.
+design, the project's checks, and the first piece of the tool: code that finds
+the examples in a Markdown page and decides which ones Snoot will check.
 
 - [VISION.md](VISION.md) shows what you would write and what Snoot would do.
 - [ARCHITECTURE.md](ARCHITECTURE.md) is the plan for building it.

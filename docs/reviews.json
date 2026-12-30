@@ -1,10 +1,10 @@
 {
   "reviewed": {
     "docs/tasks/m1a-find-fences.md": {
-      "sha256": "e65414023aa071ad95abeab0c2f043cc1958c2433707606afde055be7b1c6826",
+      "sha256": "76fa9b66e68d7a05b2b655f5760364c9de16987f4123d3c0eda2a7923e2629ea",
       "size": "XL",
       "result": "clean",
-      "date": "2026-12-29"
+      "date": "2026-12-30"
     },
     "research/README.md": {
       "sha256": "efaf49ba9c0011e7a887da7d37c8ac901c49f239754175445983cef9f46e79d5",
@@ -14,18 +14,18 @@
       "note": "Three rounds ended clean. The section on Markdown then changed, and one more round had two strong findings and five weak ones. All seven were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
     },
     "README.md": {
-      "sha256": "b8419a09b17e92d9fd6fa101cf7406dadbfa39e812f5276c7d796d5725d491d9",
+      "sha256": "1e35b6fef9e8e8470a77dfa99054372c6b755516e004bd74ba74273a74b3ba65",
       "size": "M",
       "result": "accepted by the owner",
-      "date": "2026-12-29",
-      "note": "Two rounds, the limit. Two weak findings are open. The owner accepted the text as it stands."
+      "date": "2026-12-30",
+      "note": "Two rounds, the limit. Two weak findings are open. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that."
     },
     "AGENTS.md": {
-      "sha256": "233c431405fc3b39ec7c6ab61a892853e251966eceb025b285e72b59dcab2a24",
-      "size": "XL",
-      "result": "accepted by the owner",
-      "date": "2026-12-29",
-      "note": "Three rounds, the limit, on the text outside the shared block. Eight weak findings are open. The owner accepted the text as it stands."
+      "sha256": "f5e4203e16a92db5f02f1b9b69d698da75f1ba6f816786b38e22ea9238c5b0e9",
+      "size": "L",
+      "result": "clean",
+      "date": "2026-12-30",
+      "note": "The review covers the text outside the shared block, which comes from the skills repository."
     },
     "docs/dependency-intake.md": {
       "sha256": "57581601f727429d50697005e9a725acb46e183bfae4c3833f38ac1da3d7aa0c",
@@ -49,11 +49,11 @@
       "note": "Three rounds, the limit. The last round had two strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
     },
     "ARCHITECTURE.md": {
-      "sha256": "bbf463bc62191e1b682b9430a9014233d8b2d648d92d7d897bdf8792094dc7a0",
+      "sha256": "f32b85b42deb41e71c220de5e4d5e4a81c30eb4c1119c2a598356f02ebac3659",
       "size": "XL",
       "result": "accepted by the owner",
-      "date": "2026-12-29",
-      "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
+      "date": "2026-12-30",
+      "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that."
     },
     "REVIEW.md": {
       "sha256": "eadc0dae0eb19e3db7abddb372178bd0701f985057c647a466fd292f0cf74c5f",

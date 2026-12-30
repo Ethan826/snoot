@@ -1,6 +1,6 @@
 # M1a: find the code fences in a Markdown page
 
-This is a draft. Ethan Kent, the owner of Snoot, has not approved it for implementation.
+Ethan Kent, the owner of Snoot, approved this task on 2026-12-30, and the code is in `src`. The owner made one change during the work, which is ruling 13.
 
 The owner decides what Snoot does. The coordinator runs Tarlatan, the tool that starts each agent. The implementer writes the code.
 
@@ -39,20 +39,20 @@ In the trial, we found three ways to miss a fence:
 2. In `src/format`, `readFences`. It takes the text of a page and returns the fences and the failed openings, in the order of the page.
 3. In `src/features`, `decideFence`. It takes one fence or one failed opening and returns a decision.
 
-`readFences` splits the opening line into words, because `format` does all the reading of text. `decideFence` says what the words mean.
+`readFences` splits the opening line into words, because only `format` reads text. `decideFence` says what the words mean.
 
 A fence has these parts:
 
 - the offset of its first backtick or tilde
 - the words after the backticks or tildes, each with its offset
-- the content lines, each with its offset, including blank lines
 - whether the author closed the fence
+- for a closed fence only, the content lines, each with its offset, including blank lines
 
-Each offset is the position where that text starts in the page. The text of a content line does not include the line ending, the markers of a list or quote, or the indentation that is not part of the content under CommonMark. A blank line can have an empty text. Its offset is then the position of the line ending, or the end of the page. Keep the characters of the page as they are, even a NUL, which micromark replaces.
+The offset of a text is the position where the text starts in the page. The text of a content line does not include the line ending, the markers of a list or quote, or the indentation that is not part of the content under CommonMark. A blank line can have an empty text. Its offset is then the position of the line ending. Keep the characters of the page as they are, even a NUL, which micromark replaces.
 
-A content line also has a number of spaces, which is almost always zero. CommonMark counts a tab as up to four spaces. When a fence is indented by two spaces and a content line starts with a tab, the indentation uses two of the four, and the content starts with the other two. Those two spaces are not characters of the page, so record how many there are, and leave them out of the text. They come from the tab just before the offset. `sliceSerialize` in micromark returns the content with these spaces, and the page has it without them.
+A content line also has a number of spaces, which is almost always zero. CommonMark counts a tab as up to four spaces. When a fence is indented by two spaces and a content line starts with a tab, two of the four spaces are indentation, and the content starts with the other two. Those two spaces are not characters of the page, so record how many there are, and leave them out of the text. They come from the tab just before the offset. `sliceSerialize` in micromark returns the content with these spaces, and the page has it without them.
 
-The code that we write in M1c will use only the content lines to build the TypeScript and its map.
+The code that we write in M1c will use only the content lines to build the TypeScript and its map. A fence that nobody closed has no content lines, because Snoot refuses it or passes it over, and no code needs them.
 
 A failed opening has only the offset of its first backtick or tilde.
 
@@ -98,7 +98,7 @@ A failed opening is a line that looks like the start of a `ts` fence, in a place
 - After any indentation, and any list or quote markers, the line has three or more backticks or tildes, then perhaps spaces or tabs, and then `ts` or `typescript`. A space, a tab, or the end of the line comes next.
 - micromark reads the line as part of a paragraph, or as the text of a heading that is underlined with `=` or `-`. The line does not start inside inline HTML, such as a comment in the middle of a paragraph.
 
-A line such as `` ```ts sample ``` `` is a failed opening too. Markdown shows it as inline code, but the author may have meant an example. A line that starts with `` ```ts``` `` is not a failed opening, because a backtick comes right after the language.
+A line such as `` ```ts sample ``` `` is a failed opening too. On the page, it appears as inline code, but the author may have meant an example. A line that starts with `` ```ts``` `` is not a failed opening, because a backtick comes right after the language.
 
 Do not try to recover an example after a failed opening. Report the failed opening, and then report what micromark finds after it. For the first page in the trial, that is a fence with no language, which Snoot passes over.
 
@@ -124,6 +124,7 @@ Do not try to recover an example after a failed opening. Report the failed openi
 10. Owner, 2026-12-29: refuse a line such as `` ```ts sample ``` ``. An author who wants inline code can use single backticks.
 11. Coordinator, 2026-12-29: a fence of tildes can be a failed opening, and a line inside inline HTML cannot.
 12. Coordinator, 2026-12-29: record the spaces that come from a tab, and use the first name that is not blank as the title of a refusal.
+13. Owner, 2026-12-30: a fence that nobody closed has no content lines. We found three bugs in the code that read the content of such a fence, and no other code used that content.
 
 ## Tests
 
@@ -142,7 +143,7 @@ These rows test `readFences`:
 | A fence in a nested list, and one in a quote with a blank line in it | Reads only fences at the left edge |
 | A content line that starts with a tab, in a fence indented by two spaces | Loses the two spaces, or adds them to the text |
 | A content line that starts with two tabs, in the same fence | Counts spaces for the second tab |
-| A line with only spaces as the last line of an indented fence that is never closed | Drops the line, or gives it the wrong offset |
+| A line with only spaces as the last line of an indented fence that is never closed | Records content lines for the fence |
 | A NUL in a content line | Returns the character that micromark puts in its place |
 | A quote that ends before its fence is closed, and then a `js` fence | Continues the first fence into the second |
 | A closing line at the end of the page, with no line ending | Says that nobody closed the fence |
@@ -152,7 +153,7 @@ These rows test `readFences`:
 | A reason whose quote is not closed, and then a mode | Takes the rest of the line as the reason |
 | `` ```t&#115; `` | Decodes the language to `ts` |
 | `name="a\*b"` | Applies the Markdown escape |
-| A backtick in the opening line, its closing line, and another `ts` example | Reports only the fence that the closing line opened, or recovers the second example |
+| An opening line with a backtick in it, the line that the author meant to close the fence, and another `ts` example | Reports only the fence that the closing line opened, or recovers the second example |
 | The same opening line in a list inside a quote | Looks only at the left edge |
 | The same opening line on the second line of a paragraph | Looks only at the first line |
 | The same opening line above `---` | Looks only in paragraphs |
@@ -198,7 +199,7 @@ Write a case for every row of the table of problems too, in which that problem i
 Add two properties:
 
 - For any text, `readFences` returns a value. For any fence or failed opening, `decideFence` returns a value. Show that the test can fail with a version of each function that throws.
-- Build a page from parts whose answers are known: a paragraph, a failed opening in a paragraph of its own, and fences in a list, in a quote, and at the left edge. Include fences that Snoot selects, passes over, and refuses, and start some pages with a byte order mark. While building, record every offset, word, content line, and decision. The results must equal the record. Put a blank line, `<!-- -->` at the left edge, and another blank line between the parts, as the trial does, so that no part can become the content of another. Fail the test if the pages did not include each of the three decisions, an emoji, and a CRLF. Do not compute the record with `readFences` or micromark, and do not compare a text with the page at the offset that came with it. The first version of our trial compared texts in that way, and would have passed with any offsets.
+- Build a page from parts whose answers are known: a paragraph, a failed opening in a paragraph of its own, and fences in a list, in a quote, and at the left edge. Include fences that Snoot selects, passes over, and refuses, and start some pages with a byte order mark. In a closed fence, expect one content line for each line of the page between the opening line and the closing line. While building, record every offset, word, content line, and decision. The results must equal the record. Put a blank line, `<!-- -->` at the left edge, and another blank line between the parts, as the trial does, so that no part can become the content of another. Fail the test if the pages did not include each of the three decisions, an emoji, and a CRLF. Do not compute the record with `readFences` or micromark, and do not compare a text with the page at the offset that came with it. The first version of our trial compared texts in that way, and would have passed with any offsets.
 
 `@effect/vitest` can generate the input, so no new package is needed.
 

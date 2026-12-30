@@ -1,6 +1,6 @@
 # Snoot architecture
 
-This is our proposal for v1. Ethan Kent, the owner of Snoot, has approved the scope and the decisions in [REVIEW.md](REVIEW.md). [VISION.md](VISION.md) defines what authors see. This plan describes the boundaries to implement and the observations that would disprove the design. No implementation exists yet.
+This is our proposal for v1. Ethan Kent, the owner of Snoot, has approved the scope and the decisions in [REVIEW.md](REVIEW.md). [VISION.md](VISION.md) defines what authors see. This plan describes the boundaries to implement and the observations that would disprove the design. So far, only the code that finds the fences in a Markdown page exists.
 
 ## From source to results
 
