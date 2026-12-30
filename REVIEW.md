@@ -1,13 +1,13 @@
 # Snoot design decisions
 
-This file has the decisions that Ethan Kent, the owner of Snoot, has made about the design, and the answers to each review of it. Agents working for the owner wrote the answers, and "we" means those agents. [VISION.md](VISION.md) says what authors see, and [ARCHITECTURE.md](ARCHITECTURE.md) is the plan. Tarlatan is the tool that ran the reviews. The log of Tarlatan has an operation number for each review.
+This file has the decisions that Ethan Kent, the owner of Snoot, has made about the design, and the answers to each review of it. Agents working for the owner wrote the answers, and "we" means those agents. [VISION.md](VISION.md) says what authors see, and [ARCHITECTURE.md](ARCHITECTURE.md) is the plan. The reviews ran in a tool called Tarlatan, and the operation numbers below refer to its log.
 
 ## Decisions on 2026-12-29
 
 At the start of the day, the owner approved this scope for v1:
 
 - A reader can always copy the full example, including setup lines that are hidden on the page.
-- An author marks an expected compile error with its code. Snoot matches the code to a statement, or to one word or symbol if the author points at it.
+- An author marks an expected compile error with its code. Snoot matches the code to a statement, or to one word or symbol if the author points at that word or symbol.
 - An author can state the type that TypeScript should infer.
 - The editor proxy uses one TypeScript server. Snoot starts a second compiler only if the person using the editor turns on a setting for one.
 - The first release includes the editor proxy.
@@ -20,7 +20,7 @@ After the second review, the owner made two more decisions. The first replaced a
 The skills agent, which maintains the owner's shared rules, then asked for four things on behalf of likely users. The owner decided:
 
 - `snoot check` supports TypeScript 6.0.x as well as 7.1.x. Hodos, Heald, Cringle, and Tarlatan all use 6.0.3 today. The editor proxy supports 7.1.x only.
-- Snoot can compare Effect values in a `// =>` comment, if the author of a project turns on a setting for it. The owner asked for fp-ts and neverthrow too, if they were cheap to support. We looked at the values of both. Values from fp-ts are plain records, so Snoot can compare them already. Values from neverthrow are class instances, so Snoot needs a small adapter for them.
+- Snoot can compare Effect values in a `// =>` comment, if the author of a project turns on a setting for Effect values. The owner asked for fp-ts and neverthrow too, if they were cheap to support. We looked at the values of both. Values from fp-ts are plain records, so Snoot can compare them already. Values from neverthrow are class instances, so Snoot needs a small adapter for them.
 - Snoot counts the fences that it did not select, and has a setting to fail on them.
 - Setup in a separate file is not in v1. It is the first item after v1.
 
@@ -48,7 +48,7 @@ Claude reviewed [the vision](VISION.md) at commit `24b3510`, in operation `my9hr
 | T5 | Accept | Keep requests from the editor apart from requests from the server, and match each cancellation to its own request. The proxy makes the identifiers for diagnostics that it has merged. Test completion that the user asks for by hand, and each way that an editor can count positions. |
 | T6 | Accept | Snoot can map a position back to the source without being able to insert text there. Do not offer a completion that needs such an insertion. |
 | T7 | Partial | A package can have a different build for each runtime, and that is correct. Test the built package from the outside, and test each runtime. If two runtimes load different builds, say so in the report. |
-| T8 | Accept | In the first design, Snoot compared only the line and the code of an error. An old expectation could pass because of a new error beside it. Compare the statement too, and use each error once. |
+| T8 | Accept | In the first design, Snoot compared only the line and the code of an error. An old expectation could pass because of a new error on the same line. Compare the statement too, and use each error once. |
 | T9 | Partial | Readers need the full example, and the page must show each example with the right overload. [TSDoc](https://tsdoc.org/pages/tags/inheritdoc/) does not copy examples when a comment inherits another. Test what the page generator does. |
 | T10 | Partial | A second server beside the editor's own would also see unsaved files. Share one server by default, and measure what a second one costs before we claim a saving. |
 | T11 | Partial | Add fixtures for malformed comments, for a run with no examples, for a rewritten example that behaves like the original, and for an expected value that must not change an inferred type. State which TypeScript syntax each runtime accepts. |
@@ -86,7 +86,7 @@ Codex reviewed commit `363749b`, in operation `my9ivevj-yarbq9`, and called eigh
 | A3 | Accept | The owner approves each parser that `format` may import. The first one is micromark. |
 | B1 | Accept | Give a number to each server process, each request and each snapshot, so that Snoot can ignore an old answer. Only one function sends the final answer to a request. Handle the end of a request and the release of its snapshot separately. |
 | C1 | Accept | An answer from the server does not prove that a snapshot is current. Compare the contents of the snapshot with the edit. We tried this 1,700 times, and [the comparison was right each time](research/README.md). |
-| D1 | Accept | We tried the first design, and TypeScript gave us the narrowed type of a binding. When the generated code is inside a function, TypeScript reports the declared type. |
+| D1 | Accept | We tried the first design. It was wrong, because TypeScript gave us the narrowed type of a binding, and we need the declared type. When the generated code is inside a function, TypeScript reports the declared type. |
 | E1 | Accept | Check an expected value separately from the author's code, and leave the author's declarations as written. |
 | F1 | Accept | Reject a `compile_fail` block in which the author marks no error. |
 | F2 | Accept | Before the example runs, save the built-in error classes. Reject `import()` anywhere in the expression that should throw. |
@@ -94,7 +94,7 @@ Codex reviewed commit `363749b`, in operation `my9ivevj-yarbq9`, and called eigh
 | H1 | Accept | Build in a copy of the project, and accept only the files that this build wrote. |
 | I1 | Accept | A stored result now includes the identity of its example, and the files that the example loaded. |
 | J1 | Accept | Try one small example from end to end before milestone 1. We have since done so, and [it worked on four runtimes](research/README.md). |
-| P1 | Settled | The owner settled this finding with the decisions in the first section. |
+| P1 | Settled | The finding asked for decisions from the owner. The first section lists the decisions. |
 
 ## Fourth review
 
@@ -103,11 +103,11 @@ Codex reviewed the first task of milestone 1, in operation `my9kanqu-q48riv`, an
 - Use micromark to read Markdown.
 - In a comment, select only the fences of an `@example` block. Snoot counts the others.
 - Fail the run when Snoot cannot accept an opening line, such as `ts twoslash`.
-- When `name="..."` appears beside `import.meta.vitest`, use it as the title of the example.
+- When `name="..."` appears beside `import.meta.vitest`, use the name as the title of the example.
 
 The task now covers Markdown pages. A later task, M1b, will cover comments.
 
-Before the next review, we tried more pages with micromark 4.0.3 and found two ways to miss a fence. If a page starts with a byte order mark, every position from micromark is one too small, and Snoot would read the wrong language. If a line fails to open a fence and the text below it is underlined with `---`, micromark reads a heading, and in the task we had written that only paragraphs need a search. The task now covers both.
+Before the next review, we tried more pages with micromark 4.0.3 and found two ways to miss a fence. If a page starts with a byte order mark, every position from micromark is one too small, and Snoot would read the wrong language. If a line fails to open a fence and the text below it is underlined with `---`, micromark reads a heading. We would have missed that line, because the task said to search only paragraphs. The task now covers both.
 
 ## Fifth and sixth reviews
 
@@ -119,11 +119,20 @@ The owner then made three decisions:
 - Snoot refuses a line such as `` ```ts sample ``` ``. On the page, the line appears as inline code, but the author may have meant an example. An author who wants inline code can use single backticks.
 - Codex does not review this task again before the implementation. The problems in the sixth review were narrower than those in the fifth. We expect to find the rest when we run the tests and review the code.
 
-We answered the other findings by changing [the task](docs/tasks/m1a-find-fences.md). Most of the changes make a rule exact or a test stronger. Three of the changes affect the design:
+We answered the other findings by changing [the task](docs/tasks/m1a-find-fences.md). For example, the task now says how many problems one opening line can have, and in what order. These changes also affect the design:
 
 - The code in `format` splits an opening line into words, and the code in `features` decides what the words mean.
-- When an indented fence has a line that starts with a tab, part of the tab can belong to the content. Markdown counts that part as spaces. Snoot records the number of spaces apart from the text, because the spaces are not characters of the page.
+- When an indented fence has a line that starts with a tab, part of the tab can belong to the content. Under the rules of CommonMark, that part is spaces. Snoot records the number of spaces apart from the text, because the spaces are not characters of the page.
 - No task covered MDX, which v1 includes. M1h now does, and the owner has to approve a parser first.
+
+## Implementation of the first task
+
+Claude wrote the code for the first task on 2026-12-29 and 2026-12-30, in the Tarlatan session `my9mnb0d-cnp4iw`. Claude and Codex each reviewed the code three times. We corrected it three times, and the owner approved the third correction. The owner decided two things:
+
+- A fence that nobody closed has no content lines. We had asked for that content in the task, and found three bugs in the code for it. No code used the content, so the owner removed it.
+- In the last review, Codex wrote that TypeScript accepts content lines on such a fence when another variable holds the object. The claim is true, and TypeScript accepts extra fields in this way for every type in the project. Code cannot read the content lines of such a fence without a compile error. The owner overruled the finding.
+
+We also checked the code with scripts that build random pages. One script compared the content of each fence with the output of micromark. It found no difference while a bug was still there, because it ignored blank lines at the end of a fence. A later script counted the lines of every closed fence, and found no difference in the final code.
 
 ## Other languages
 
@@ -134,10 +143,10 @@ On 2026-12-29 we compared the design with the documentation of eight tools: [Rus
 | Expected result | Python, Go, Julia, and Haskell compare printed text. Elixir compares values. In Rust and D, the author writes assertions. | Compares values, as Elixir does. Spacing and print order then make no difference. |
 | Expected compile error | Rust and Scala require that the example does not compile. Their pages do not say that the tools check which error occurred. | Checks the code of the error and its place. |
 | Expected exception | Python and Elixir compare the type and the message. In Elixir, an author can end the message with `...` if the rest varies. | Compares the class, and the message if the author gives one. |
-| Examples that nobody checked | None of the pages describes a warning. Julia says that it does not run the examples of a module that the author did not list. | Counts them, and has a setting to fail on them. |
+| Examples that nobody checked | None of the pages describes a warning. The Julia documentation says that Julia does not run the examples of a module that the author did not list. | Counts them, and has a setting to fail on them. |
 | Skipping | The Rust documentation recommends that authors give a reason. | Requires a reason. |
 | Shared state | In Julia and Haskell, examples can share variables. Rust runs each example in its own process. | Never shares. In a long tutorial, the author has to repeat the setup. |
 | A real line that looks hidden | In Rust, an author writes `##` for a line that starts with `#`. | Uses `## ` in the same way. Without this rule, a Markdown heading inside a template string would lose its `# `. |
 | Running a few examples | Elixir selects by function or tag. | Selects by title or file, with `--only`. |
-| Updating expected results | Julia can rewrite them, and warns that it may change the wrong example. | Not in v1. If Snoot can rewrite results later, the author reviews each change. |
+| Updating expected results | Julia can rewrite them, and its documentation warns that it may change the wrong example. | Not in v1. If Snoot can rewrite results later, the author reviews each change. |
 | Speed | Since its 2024 edition, Rust compiles compatible examples together. An author can keep one example apart. | Checks examples in groups, and runs one process for each example. We will measure before we share processes. |

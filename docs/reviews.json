@@ -56,10 +56,11 @@
       "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that."
     },
     "REVIEW.md": {
-      "sha256": "eadc0dae0eb19e3db7abddb372178bd0701f985057c647a466fd292f0cf74c5f",
+      "sha256": "8dc51eee44c511b44f887ce9eeb4c162d6c931443f7c2f453b1836bcfaf86ef5",
       "size": "XL",
-      "result": "clean",
-      "date": "2026-12-29"
+      "result": "accepted by the owner",
+      "date": "2026-12-30",
+      "note": "Three rounds, the limit. The last round had one strong finding and 13 weak ones. The strong one and five of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
     }
   },
   "awaiting": {}
