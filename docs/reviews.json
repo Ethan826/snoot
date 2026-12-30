@@ -63,11 +63,11 @@
       "note": "Three rounds, the limit. The last round had one strong finding and 13 weak ones. The strong one and five of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
     },
     "docs/tasks/m1a2-lost-examples.md": {
-      "sha256": "71558ef67c5666f7cc11b5bbe9d5dff272b806e6a82b02a6cf12c6c71179aa6a",
+      "sha256": "37c8597841bd5802f595f6ee0b88bd8e8719db220ce56843ea6ae8fcc5c72a95",
       "size": "XL",
       "result": "accepted by the owner",
       "date": "2026-12-30",
-      "note": "One round. One auditor read the text as its builder and found 13 problems of correctness, and the other found 23 of wording. The text was then rewritten, and no auditor has read the new text. The owner accepted it for a review by Codex, and a cleanup comes after that."
+      "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. No auditor has read the text since then. The owner chose this order and accepted the text as it stands."
     }
   },
   "awaiting": {}
