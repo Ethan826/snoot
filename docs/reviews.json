@@ -1,16 +1,17 @@
 {
   "reviewed": {
     "docs/tasks/m1a-find-fences.md": {
-      "sha256": "f0bc23b7ed10c2ee0ceb1e1c12e50d03846c7dfb134970e28489933c43ce2457",
+      "sha256": "10633b4fbce9103632acc20812fb6bdda0e5d5cf218ac03ef8344f7b77285220",
       "size": "XL",
       "result": "clean",
       "date": "2026-12-29"
     },
     "research/README.md": {
-      "sha256": "e8ec7a84aa37a759e4e90f80708c49bda46af7105169426d11aa9ecb451b4211",
+      "sha256": "efaf49ba9c0011e7a887da7d37c8ac901c49f239754175445983cef9f46e79d5",
       "size": "L",
-      "result": "clean",
-      "date": "2026-12-29"
+      "result": "accepted by the owner",
+      "date": "2026-12-29",
+      "note": "Three rounds ended clean. The section on Markdown then changed, and one more round had two strong findings and five weak ones. All seven were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
     },
     "README.md": {
       "sha256": "b8419a09b17e92d9fd6fa101cf7406dadbfa39e812f5276c7d796d5725d491d9",

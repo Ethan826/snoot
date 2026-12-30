@@ -35,20 +35,27 @@ Node refused an example with an `enum`, while Bun and Deno ran it.
 
 A small program rewrote `// =>` comments, ran the result in a mirror on four runtimes, and read a report file.
 
-- An example passed when the value was right. It failed when the value was wrong, and when the value was `0` and the comment said `-0`. A `Map` also failed, as intended, because the program cannot compare one.
+- An example passed when the value was right. It failed when the value was wrong, and when the value was `0` and the comment said `-0`. An example whose value was a `Map` also failed, as intended, because the program cannot compare a `Map`.
 - The program evaluated the expression before the expected value, and evaluated each of them once.
 - We wrote three examples to find out whether a wrong value could pass. One replaces `Object.is` and `JSON.stringify`, one prints a false report, and one exits early with code zero. All three failed.
-- Two packages with the same example text gave different results, so Snoot cannot use the text alone to look up a stored result.
-- A build that did not list one of its inputs exited with zero and kept its old output, and the example passed. Then we deleted the old output and ran the same build again. The build wrote nothing, and the example failed.
+- We ran the same example text in two packages, and the results were different, so Snoot cannot use the text alone to look up a stored result.
+- We left one input out of a build's list of inputs. The build exited with zero and kept its old output, and the example passed. Then we deleted the old output and ran the same build again. The build wrote nothing, and the example failed.
 
 The program did not check types, hide setup, or stop a leftover process.
 
 ## Does a Markdown parser give exact positions?
 
-We tried micromark 4.0.3. The script compared the text of each fenced line with the text of the source at the position that micromark gave.
+We tried micromark 4.0.3. The script builds pages with fences in them, and notes the text and the position of each fenced line while it builds. It then compares those notes with what micromark reports.
 
-- The lines and positions were right for a fence in a list, in a nested list, and in a block quote. They were also right after a tab, after an emoji, and with CRLF line endings.
-- In four Markdown files from Hodos, micromark found 50 TypeScript fences, as many as a text search had found, and every position was right.
-- In 20,000 random texts, every position was right, and micromark never threw an error.
+- In eight small pages, every line and position was right. The fences were in a list, in a nested list, and in a block quote. Some pages had tabs, an emoji, or CRLF line endings, and in one page nobody closed the fence.
+- In 20,000 random pages, every line and position was right. The pages had about 124,500 fenced lines.
+- When a page starts with a byte order mark, every position is one too small. The mark is an invisible character that some editors write at the start of a file. We put a byte order mark at the start of 20,000 random pages, and the positions were wrong in all of them.
+- As a control, we moved each position by one before the comparison. The script then found all 20,000 pages wrong, so it does notice a wrong position.
+- In four Markdown files from Hodos, micromark found 50 TypeScript fences, as many as a text search had found. We did not check the positions in those files.
 
-CommonMark does not allow another backtick in the opening line of a fence that starts with backticks. We tried a page with such a backtick. There, micromark read the closing line as the start of a new fence. The new fence then contained the next example, so Snoot would not have checked that example.
+An earlier version of this page said that every position was right in 20,000 random texts and in the files from Hodos. The script that we used then compared each piece of text with itself, so it could not have found a wrong position. The results above come from a new script.
+
+An author can also write a fence that CommonMark does not accept:
+
+- The opening line starts with backticks and has another backtick later. micromark then read the closing line as the start of a new fence. The new fence contained the next example, so Snoot would not have checked that example.
+- The fence is in a list and is indented too far. micromark then read the whole fence as part of a paragraph.

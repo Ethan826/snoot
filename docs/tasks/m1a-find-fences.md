@@ -6,7 +6,7 @@ The owner decides what Snoot does. The coordinator runs Tarlatan, the tool that 
 
 ## Where this fits
 
-Milestone 1 is `snoot check`. The work is too large for one Tarlatan session, so we split it into seven tasks. An agent that did not write the code reviews each one.
+Milestone 1 is `snoot check`. The work is too large for one Tarlatan session, so we split it into eight tasks. An agent that did not write the code reviews each one.
 
 | Task | Result |
 | --- | --- |
@@ -17,6 +17,7 @@ Milestone 1 is `snoot check`. The work is too large for one Tarlatan session, so
 | M1e | Find the comments in a TypeScript file, and check examples with TypeScript 7.1.x |
 | M1f | Check examples with TypeScript 6.0.x |
 | M1g | The command: find files, run the checks, and report counts |
+| M1h | Find the fences in an MDX page. The owner has to approve a parser first |
 
 M1a to M1d are pure functions. They do not read files or call a compiler.
 
@@ -24,56 +25,73 @@ M1a to M1d are pure functions. They do not read files or call a compiler.
 
 Snoot has to find every code fence and report what it did with each one. The worst failure is a fence that Snoot leaves out of the report, because the author will believe that Snoot checked the example.
 
-Use micromark 4.0.3, which the owner approved. micromark follows the CommonMark rules. In [our trial](../../research/README.md), micromark gave the exact position of every fenced line on the pages that we tried. `research/fences.mjs` shows how to call micromark and which events to read. The script does not read blank lines, because micromark reports only a line ending for each of them.
+Use micromark 4.0.3, which the owner approved. micromark follows the CommonMark rules. In [our trial](../../research/README.md), we compared the positions from micromark with known answers. `research/fences.mjs` shows how to call micromark and which events to read. The script does not read blank lines, because micromark reports only a line ending for each of them.
 
-Snoot needs a rule of its own for one mistake. Suppose an author writes three backticks to open a fence, and writes another backtick later in the line. Under CommonMark, that line does not open a fence. The author's closing line then opens one, and the next example becomes part of its content.
+In the trial, we found three ways to miss a fence:
 
-A page can also start with a byte order mark, the invisible character U+FEFF. micromark 4.0.3 does not count the mark, so every offset from micromark is one too small. With those offsets, Snoot would read the wrong language for a `ts` fence, and pass the fence over.
+- An author opens a fence with three backticks, and writes another backtick later in the line. Under CommonMark, that line does not open a fence. The author's closing line then opens one, and the next example becomes part of its content.
+- An author indents a fence too far inside a list. micromark reads the whole fence as part of a paragraph.
+- A page starts with a byte order mark, the invisible character U+FEFF. micromark does not count the mark, so every offset from micromark is one too small. Snoot would then read the wrong language for a `ts` fence, and pass the fence over.
 
 ## What to build
 
-1. In `src/domain`, the types: a line of text with its offset, a fence, a line that failed to open a fence, and the decision about a fence or a failed line.
+1. In `src/domain`, the types: a piece of text with its offset, a fence, a failed opening, and a decision.
 2. In `src/format`, `readFences`. It takes the text of a page and returns the fences and the failed openings, in the order of the page.
 3. In `src/features`, `decideFence`. It takes one fence or one failed opening and returns a decision.
 
-A fence has the offset of its opening line, the text after the backticks or tildes with its offset, the content lines, and whether it was closed. Include blank content lines. The text of each line is the source text at the line's offset.
+`readFences` splits the opening line into words, because `format` does all the reading of text. `decideFence` says what the words mean.
+
+A fence has these parts:
+
+- the offset of its first backtick or tilde
+- the words after the backticks or tildes, each with its offset
+- the content lines, each with its offset, including blank lines
+- whether the author closed the fence
+
+Each offset is the position where that text starts in the page. The text of a content line does not include the line ending, the markers of a list or quote, or the indentation that is not part of the content under CommonMark. The code that we write in M1c will use only the content lines to build the TypeScript and its map.
+
+A failed opening has only the offset of its first backtick.
 
 A decision is one of three:
 
 - Selected. It has the mode, if there is one, the reason of an `ignore`, and the title, if there is one.
-- Passed over. It has the language, if there is one, and whether the fence was closed.
-- Refused. It has every problem that Snoot found, in the order of the text. There is at least one.
+- Passed over. It has the language, if there is one, and whether the author closed the fence.
+- Refused. It has a list of problems, with at least one. It also has the title when the line has a `name` that is not blank, so that the report can name the example.
 
-Every decision has the offset of the opening line.
+Every decision has the offset of the fence or the failed opening.
 
 ## The opening line
 
-After the backticks or tildes, the first word is the language. Snoot selects `ts` and `typescript`. The rest is a list of words, with spaces or tabs between them, in any order. Read the source text, and do not apply Markdown escapes to it. Each word has one of these forms:
+Split the text after the backticks or tildes into words at spaces and tabs. A double quote starts a quoted part, which ends at the next double quote. Spaces and tabs inside a quoted part do not split a word. A double quote with no other after it is an ordinary character. Read the source text, and do not apply Markdown escapes to it.
+
+The first word is the language. Snoot selects `ts` and `typescript`, and passes over every other language. Each later word of a selected fence has one of these forms, in any order:
 
 - a mode: `no_run`, `compile_fail`, `should_throw`, or `ignore`
 - the marker `import.meta.vitest`
-- `reason="..."` or `name="..."`, where the value is any text without a double quote, and can contain spaces
+- a reason, `reason="..."`, or a name, `name="..."`, where the value has no double quote
 
-If a value has no closing double quote, split its text at spaces and tabs as usual. Each piece that has none of these forms is then an unknown word.
+So `reason="a"name="b"` is one word, and has none of these forms. A value is blank if it is empty or has only spaces and tabs.
 
-These are the problems:
+These are the problems. The last column says which word gives the offset, and how often the problem can occur in one line.
 
-| Problem | When |
-| --- | --- |
-| `UnknownWord` | A word has none of these forms |
-| `RepeatedWord` | A mode, the marker, a reason, or a name appears twice |
-| `SeveralModes` | Two different modes appear |
-| `MarkerWithMode` | The marker appears with a mode |
-| `MissingReason` | `ignore` has no reason, or its reason has only spaces |
-| `ReasonWithoutIgnore` | A reason appears without `ignore` |
-| `EmptyName` | A name has only spaces |
-| `NameWithoutMarker` | A name appears without the marker |
-| `NeverClosed` | A selected fence was not closed |
-| `NotOpened` | The line failed to open a fence |
+| Problem | When | Where |
+| --- | --- | --- |
+| `UnknownWord` | A word has none of these forms | Each such word |
+| `RepeatedWord` | The same mode, the marker, a reason, or a name came earlier in the line | Each such later word |
+| `SeveralModes` | A mode comes after a different mode, and did not come earlier itself | Each such later mode |
+| `MarkerWithMode` | The line has the marker and a mode | Once, at the first marker or the first mode, whichever is later |
+| `MissingReason` | The line has `ignore`, and has no reason or has a blank first reason | Once, at the first `ignore` |
+| `ReasonWithoutIgnore` | The line has a reason and no `ignore` | Once, at the first reason |
+| `EmptyName` | The first name is blank | Once, at the first name |
+| `NameWithoutMarker` | The line has a name and no marker | Once, at the first name |
+| `NeverClosed` | The author did not close a selected fence | Once, at the start of the fence |
+| `NotOpened` | The line is a failed opening | Once, at the first backtick |
 
-Each problem has an offset, and the problems of a decision are in the order of their offsets. `NeverClosed` and `NotOpened` have the offset of the opening line, and `MissingReason` has the offset of `ignore`. When two words cause a problem together, as in `RepeatedWord`, `SeveralModes`, and `MarkerWithMode`, use the offset of the later word. Every other problem has the offset of the word that caused it. If two problems have the same offset, follow the order of the table.
+List the problems in the order of their offsets. If two problems have the same offset, follow the order of the table. A failed opening has `NotOpened` and no other problem.
 
-A failed opening is a line that starts with three or more backticks and then `ts` or `typescript` as a whole word, with or without spaces between them. The line is in a paragraph, or in the text of a heading that is underlined with `=` or `-`. Skip list and quote markers before the backticks, as micromark does.
+A failed opening is a line that micromark reads as part of a paragraph, or as the text of a heading that is underlined with `=` or `-`. After any indentation, and any list or quote markers, the line has three or more backticks, then perhaps spaces or tabs, and then `ts` or `typescript`. A space, a tab, or the end of the line comes next. So a paragraph that starts with `` ```ts``` `` as inline code is not a failed opening.
+
+Do not try to recover an example after a failed opening. Report the failed opening, and then report what micromark finds after it. For the first page in the trial, that is a fence with no language, which Snoot passes over.
 
 ## Input domain
 
@@ -81,7 +99,7 @@ A failed opening is a line that starts with three or more backticks and then `ts
 - Offsets count UTF-16 units from the start of the page. A byte order mark counts as one unit.
 - The words line, list, quote, and fence have their CommonMark meanings.
 - A fence inside an HTML comment or inside indented code is not a fence in CommonMark. Do not report it, because a reader of the page does not see it as an example.
-- MDX is not part of this task.
+- MDX is not part of this task. M1h covers it.
 
 ## Rulings
 
@@ -92,45 +110,68 @@ A failed opening is a line that starts with three or more backticks and then `ts
 5. Coordinator, 2026-12-29: match words exactly. Pass over a fence whose language is `TS`, and give `TS` as its language.
 6. Coordinator, 2026-12-29: report all the problems of a line together, so that an author can fix them at once.
 7. Coordinator, 2026-12-29: refuse the marker beside a mode. The marker stands for an ordinary example.
+8. Owner, 2026-12-29: do not recover an example that micromark misses because of a failed opening. The run fails, and Snoot finds the example after the author fixes the line.
+9. Coordinator, 2026-12-29: the rules for quotes, repeated words, and the number of problems, as the section on the opening line gives them.
 
 ## Tests
 
-Write a test for each row. The test must fail for the wrong program. Compare the whole result, including the parts that the row does not mention.
+Write a test for each row. Compare the whole result with a value written in the test, including every problem and every offset. The test must fail for the wrong program in its row.
 
-| Fact | Wrong program |
+These rows test `readFences`:
+
+| Page | Wrong program |
 | --- | --- |
-| The offsets are right after an emoji, with LF, and with CRLF | Counts characters, or counts each CRLF as one |
-| The offsets and the language are right after a byte order mark | Uses the offsets from micromark unchanged |
-| A blank line inside a fence is a content line, with its own offset | Drops blank lines |
-| A fence of four backticks keeps three backticks as content | Closes at the inner fence |
-| Fences in a list, in a nested list, and in a quote are found | Reads only fences at the left edge |
-| Each mode alone is selected, and so is no mode, for both languages | Refuses everything, or knows one language |
-| Two modes are refused in either order, and so is one mode twice | Takes the first, or the last |
-| The marker alone is selected, with no mode | Refuses the marker, or gives it a mode |
-| The marker is refused beside each mode, in either order | Ignores the marker |
-| The marker, a reason, and a name are each refused when they appear twice | Checks only modes for repeats |
-| `ignore` with a reason is selected, and has that exact reason | Refuses every `ignore`, or trims the reason |
-| No reason, `reason=""`, and `reason="  "` are each refused | Checks only that the word is there |
-| A reason on an ordinary fence is refused, and on `no_run` too | Checks only fences that have a mode |
-| A name beside the marker is the title, and alone is refused | Drops the title |
-| `name=""` and `name="  "` beside the marker are each refused | Accepts an empty title |
-| A reason whose quote is never closed is refused | Takes the rest of the line as the reason |
-| `ts twoslash` is refused as `UnknownWord` | Passes it over |
-| A line with two problems reports both | Stops at the first |
-| `tsx`, `TS`, and no language are passed over, each with its language | Lowers the case, or gives all three one name |
-| An unclosed `ts` fence is refused, and an unclosed `js` fence is passed over, with a decision that records that nobody closed it | Treats both alike |
-| A backtick in the opening line gives `NotOpened` at that line | Reports only the fence that the closing line opened |
-| The same line gives `NotOpened` when `---` or `===` follows it | Looks only in paragraphs |
-| A fence of tildes with a backtick in its opening line is a fence | Applies the rule for backticks to tildes |
-| `tsx` with a backtick in its opening line gives no `NotOpened` | Compares only the first two letters |
-| A fence in an HTML comment is not reported | Searches the lines of the page |
+| An emoji before a fence, once with LF and once with CRLF | Counts characters, or counts each CRLF as one |
+| A line ending that is a lone CR | Splits only at LF |
+| A byte order mark before a `ts` fence | Uses the offsets from micromark unchanged |
+| A blank line between two content lines | Drops blank lines |
+| A fence of four backticks with a line of three backticks inside | Closes at the inner line |
+| A fence on the line of a list marker, and one on a later line of the item | Finds one of the two |
+| A fence in a nested list, and one in a quote with a blank line in it | Reads only fences at the left edge |
+| A content line that starts with a tab, in a fence indented by two spaces | Keeps the tab, or moves the offset |
+| A quote that ends before its fence is closed, and then a `js` fence | Continues the first fence into the second |
+| A closing line at the end of the page, with no line ending | Says that nobody closed the fence |
+| `reason=" a  b "` | Splits at the spaces, or trims the value |
+| A reason whose quote is not closed, and then a mode | Takes the rest of the line as the reason |
+| `` ```t&#115; `` | Decodes the language to `ts` |
+| A backtick in the opening line, its closing line, and another `ts` example | Reports only the fence that the closing line opened, or recovers the second example |
+| The same opening line in a list inside a quote | Looks only at the left edge |
+| The same opening line on the second line of a paragraph | Looks only at the first line |
+| The same opening line above `---`, and above `===` | Looks only in paragraphs |
+| A `ts` fence indented too far in a list | Looks for a second backtick |
+| A line that starts with `` ```ts``` `` and goes on as text | Reports every line that starts with those letters |
+| A `tsx` opening line with a backtick later | Compares only the first two letters |
+| A failed opening as a content line of a fence of tildes | Searches every line of the page |
+| A fence of tildes with a backtick inside a quoted name | Applies the rule for backticks to tildes |
+| A fence in an HTML comment, one in indented code, and then an ordinary fence | Searches the lines of the page |
 
-The table of problems also needs a test for every row. Write those cases as one list with an entry for each problem, and let the compiler reject the list if a problem is missing.
+These rows test `decideFence`:
 
-Add two properties over generated pages, some of which start with a byte order mark:
+| Fence | Wrong program |
+| --- | --- |
+| No mode, `no_run`, `compile_fail`, and `should_throw`, for both languages | Refuses everything, or knows one language |
+| `ignore` with a reason | Refuses every `ignore`, or drops the reason |
+| The marker alone, and the marker with a name | Refuses the marker, or drops the title |
+| `tsx`, `TS`, and no language, each closed | Changes the case, or gives all three the same language |
+| `js` with words that a `ts` fence could not have | Checks the words before the language |
+| `js`, never closed | Refuses it, or does not say that nobody closed it |
+| Two different modes, in both orders | Takes the first, or the last |
+| Three different modes, and then the first again | Reports one problem for the whole line |
+| `ignore` with a reason beside the marker, in both orders | Ignores the marker |
+| Two reasons with different values, and two names with different values | Compares the values |
+| A blank reason and then a good one | Takes the last reason |
+| `ignore` with no reason, with `reason=""`, and with a reason of one tab | Checks only that the word is there |
+| A reason with no mode, and one with `no_run` | Checks only fences that have a mode |
+| A blank name with no marker | Reports one of the two problems, or reverses them |
+| An unknown word, and a good name beside the marker | Drops the title from the refusal |
+| An unknown word in a `ts` fence that is never closed | Stops at the first problem |
 
-- For any text, each line's text equals the source text at its offset, and neither function throws.
-- Build a page from parts whose answers are known, such as a paragraph, a list with a fence, or a fence of each mode. Record the offset and the expected decision of each part while building. The result has exactly those decisions, in that order. Do not compute the expected answer with `readFences` or micromark.
+The table of problems also needs a case for every row. Write the cases as one list with an entry for each problem, and let the compiler reject the list if a problem is missing.
+
+Add two properties:
+
+- For any text, `readFences` returns a value, and so does `decideFence` for each result.
+- Build a page from parts whose answers are known: a paragraph, a failed opening in a paragraph of its own, and fences in a list, in a quote, and at the left edge. Include fences that Snoot selects, passes over, and refuses, and start some pages with a byte order mark. While building, record every offset, word, content line, and decision. The results must equal the record. Do not compute the record with `readFences` or micromark, and do not compare a text with the page at the offset that came with it. The first version of our trial compared texts in that way, and would have passed with any offsets.
 
 `@effect/vitest` can generate the input, so no new package is needed.
 
@@ -140,19 +181,22 @@ Add two properties over generated pages, some of which start with a byte order m
 - Do not add a package. Do not edit `tools`, `.claude`, `eslint.config.js`, `eslint.layers.json`, a lockfile, or another document.
 - Take the mode words from `FenceMode` in `src/domain/fence-mode.ts`. Lint refuses a mode word anywhere else, in tests too, unless the word is part of a longer string.
 - Tests in `test/format` cannot import `src/features`. Put a test that uses both functions in `test/program`.
-- A source or test file has at most 250 lines. In `src`, loops and recursion fail the lint, and every export needs TSDoc.
-- Do not loosen a check or an existing test. If a gate rejects correct code, stop and report the rule and the line.
+- A source or test file has at most 250 lines. In `src`, a function has at most 30 lines, a depth of 3, and a complexity of 8. Loops and recursion fail the lint, and every export needs TSDoc.
+- In `src/domain`, `src/features`, and `src/format`, lint refuses `try` and `throw`. It also refuses JavaScript's own array and string methods. Use the modules of `effect` that `tools/gates/core-imports.rule.js` lists. Code in these folders cannot use the types of Node or the browser.
+- The lint tests copy `src` and then write their own files into the copy. Do not use a path that `tools/gates/lint.test.ts` or `tools/gates/layer-cases.ts` writes, such as `src/format/parser.ts`.
+- Do not loosen a check or an existing test. If a gate rejects correct code, stop. Report the rule and the line.
 
 ## Before the session opens
 
 The coordinator does these first:
 
 1. Run `bun run setup` and `bun run verify` in the Tarlatan worktree.
-2. Find out which of the existing tests the implementer's sandbox allows. Some of them write to a temporary folder and start other processes. Tell the implementer the result.
+2. Find out what the implementer's sandbox allows. Some of the existing tests write to a temporary folder and start other processes. Tell the implementer which tests cannot run there.
+3. Check that `bun run test` can run a new test file in that sandbox and show a failed assertion. If it cannot, do not open the session. The implementer has to see each new test fail before writing the code, and nobody can do that step later.
 
 ## Done when
 
 - The implementer has written each test before the code that it tests. Begin with functions that compile and return a wrong value, so that a new test fails on its assertion and not on a missing module.
 - The implementer has run `bun run verify`. The implementer may also run `bun run check` and `bun run test`, exactly as written and with no arguments. If the sandbox refuses a part of these, the implementer lists that part in the handoff, and the coordinator runs it.
-- The handoff lists the test for each row, and the message that the test gave when it failed.
+- The handoff lists the test for each row of the three tables, and the message that the test gave when it failed. For each row, the implementer has also tried the wrong program in the last column, or says why the first failure already shows that the test would catch the wrong program.
 - The coordinator has run `bun run verify` on the result, and every check and test passed.
