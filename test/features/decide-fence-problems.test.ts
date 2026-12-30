@@ -58,6 +58,10 @@ const cases: Record<ProblemKind, Case> = {
     reading: opening(["ts"], false),
     expected: refused([problem(kinds.NeverClosed, 0)]),
   },
+  HidesExample: {
+    reading: opening(["js"], true, [40]),
+    expected: refused([problem(kinds.HidesExample, 40)]),
+  },
   NotOpened: {
     reading: failed(7),
     expected: refused([problem(kinds.NotOpened, 7)], undefined, 7),

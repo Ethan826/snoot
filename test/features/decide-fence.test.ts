@@ -59,10 +59,6 @@ describe("decideFence, selected and passed over", () => {
     const words = ["js", "bogus", NoRun, NoRun, 'reason=""', 'name=""']
     expect(decide(words)).toEqual(passedOver("js"))
   })
-
-  it("passes over another language that nobody closed", () => {
-    expect(decide(["js"], false)).toEqual(passedOver("js", false))
-  })
 })
 
 describe("decideFence, refusals", () => {

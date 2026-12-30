@@ -11,7 +11,7 @@ import type { Problem } from "../domain/decision.ts"
 import { ProblemKind } from "../domain/decision.ts"
 import { FenceMode } from "../domain/fence-mode.ts"
 import type { Fence, Offset } from "../domain/fence.ts"
-import { isClosed } from "../domain/fence.ts"
+import { closingProblems } from "./closing-problems.ts"
 import { isBlank, OpeningWord } from "./opening-words.ts"
 
 const {
@@ -23,7 +23,6 @@ const {
   ReasonWithoutIgnore,
   EmptyName,
   NameWithoutMarker,
-  NeverClosed,
 } = ProblemKind.enums
 
 /**
@@ -59,7 +58,7 @@ export const problemAt = (kind: ProblemKind, offset: Offset): Problem => ({
 
 /**
  * Every problem of the words after the language of a TypeScript fence, and of
- * a fence that nobody closed, in the order of {@link problemOrder}.
+ * its closing, in the order of {@link problemOrder}.
  */
 export const openingProblems = (
   fence: Fence,
@@ -72,9 +71,13 @@ export const openingProblems = (
     reasonWithoutIgnore(words),
     emptyName(words),
     nameWithoutMarker(words),
-    neverClosed(fence),
   ])
-  return Arr.sort(Arr.appendAll(Arr.flatten(perWord), perLine), problemOrder)
+  const all = Arr.flatten([
+    Arr.flatten(perWord),
+    perLine,
+    closingProblems(fence),
+  ])
+  return Arr.sort(all, problemOrder)
 }
 
 /** The first `ignore` of the line. */
@@ -184,6 +187,3 @@ const nameWithoutMarker = (words: ReadonlyArray<OpeningWord>) =>
     Option.filter(() => !Arr.some(words, OpeningWord.$is("Marker"))),
     Option.map((name) => problemAt(NameWithoutMarker, name.offset)),
   )
-
-const neverClosed = (fence: Fence) =>
-  problemIf(!isClosed(fence), NeverClosed, fence.offset)

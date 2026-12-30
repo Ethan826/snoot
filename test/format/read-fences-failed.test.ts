@@ -12,7 +12,7 @@ describe("readFences, failed openings", () => {
     const opening = `\`\`\`ts ${ignore} reason="\`x\`"`
     const page = `${opening}\na\n\`\`\`\n\n\`\`\`ts\nnext\n\`\`\`\n`
     const lines = [line("", 32), line("```ts", 33), line("next", 39)]
-    expect(readFences(page)).toEqual([failed(0), fence(28, [], lines)])
+    expect(readFences(page)).toEqual([failed(0), fence(28, [], lines, [33])])
   })
 
   it("finds one in a list inside a quote", () => {

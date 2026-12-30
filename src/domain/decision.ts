@@ -16,6 +16,7 @@ export const ProblemKind = Schema.Enum({
   EmptyName: "EmptyName",
   NameWithoutMarker: "NameWithoutMarker",
   NeverClosed: "NeverClosed",
+  HidesExample: "HidesExample",
   NotOpened: "NotOpened",
 })
 
@@ -62,16 +63,19 @@ export const Selected = Schema.TaggedStruct("Selected", {
   example: Example,
 })
 
-/** A fence in another language, or with none, that Snoot does not check. */
+/**
+ * A closed fence in another language, or with none, that Snoot does not
+ * check. It hides no example.
+ */
 export const PassedOver = Schema.TaggedStruct("PassedOver", {
   offset: Offset,
   language: Schema.Option(Schema.String),
-  isClosed: Schema.Boolean,
 })
 
 /**
- * An opening that Snoot cannot accept. The problems are in the order of their
- * offsets. The title, if there is one, lets a report name the example.
+ * A fence or an opening that Snoot cannot accept. The problems are in the
+ * order of their offsets. The title, if there is one, lets a report name the
+ * example.
  */
 export const Refused = Schema.TaggedStruct("Refused", {
   offset: Offset,

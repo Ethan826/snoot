@@ -61,115 +61,111 @@ const choices = [0, 1, 2, 3, 4] as const
 const literals = <const A extends ReadonlyArray<string | number>>(values: A) =>
   Arbitrary.schema(Schema.Literals(values))
 
+/** Takes every line ending off the end of a page. */
+const withoutLastEndings = (page: string) => page.replace(/[\r\n]+$/u, "")
+
 /**
- * A fence in containers, and a last line of markers with no line ending.
- * `nested` says that the fence is in at least one container.
+ * A page with one fence in at least `fewest` containers, and a last line of
+ * markers. No line of the page can close the fence, so the fence is never
+ * closed, and the page never ends in a line ending.
  */
-const endingPlans = Arbitrary.map(
-  Arbitrary.all({
-    containers: Arbitrary.array(literals(openers), { maxLength: 3 }),
-    picks: Arbitrary.array(literals(choices), { minLength: 3, maxLength: 3 }),
-    depth: literals([0, 1, 2, 3]),
-    fence: literals(["```", "~~~", "````"]),
-    info: literals(["ts", " ts", "", "js"]),
-    body: Arbitrary.array(literals(["a", "", "\t", " ", "  b"]), {
-      maxLength: 2,
+const endingPages = (fewest: number) =>
+  Arbitrary.map(
+    Arbitrary.all({
+      containers: Arbitrary.array(literals(openers), {
+        minLength: fewest,
+        maxLength: 3,
+      }),
+      picks: Arbitrary.array(literals(choices), { minLength: 3, maxLength: 3 }),
+      depth: literals([0, 1, 2, 3]),
+      fence: literals(["```", "~~~", "````"]),
+      info: literals(["ts", " ts", "", "js"]),
+      body: Arbitrary.array(literals(["a", "", "\t", " ", "  b"]), {
+        maxLength: 2,
+      }),
+      tail: literals(["", " ", "\t", "  ", "\t\t", "x"]),
+      ending: literals(["\n", "\r\n", "\r"]),
     }),
-    tail: literals(["", " ", "\t", "  ", "\t\t", "x"]),
-    ending: literals(["\n", "\r\n", "\r"]),
-  }),
-  (plan) => {
-    const open = plan.containers.join("")
-    const inner = plan.containers.map((each) => continuations[each][0]).join("")
-    const last = plan.containers
-      .slice(0, plan.depth)
-      .map((each, index) => {
-        const variants = continuations[each]
-        return variants[(plan.picks[index] ?? 0) % variants.length]
-      })
-      .join("")
-    const body = plan.body.map((text) => inner + text + plan.ending).join("")
-    const opening = open + plan.fence + plan.info + plan.ending
-    return {
-      page: opening + body + last + plan.tail,
-      nested: plan.containers.length > 0,
-    }
-  },
-)
-
-const endingPages = Arbitrary.map(endingPlans, ({ page }) => page)
-
-const endsInLineEnding = (page: string) => /[\r\n]$/u.test(page)
-
-/** The pages on which the property held, and those with an unclosed fence. */
-interface Tally {
-  checked: number
-  unclosedAtEnd: number
-}
+    (plan) => {
+      const open = plan.containers.join("")
+      const inner = plan.containers
+        .map((each) => continuations[each][0])
+        .join("")
+      const last = plan.containers
+        .slice(0, plan.depth)
+        .map((each, index) => {
+          const variants = continuations[each]
+          return variants[(plan.picks[index] ?? 0) % variants.length]
+        })
+        .join("")
+      const body = plan.body.map((text) => inner + text + plan.ending).join("")
+      const opening = open + plan.fence + plan.info + plan.ending
+      return withoutLastEndings(opening + body + last + plan.tail)
+    },
+  )
 
 const isUnclosed = (reading: FenceReading) =>
   Schema.is(Fence)(reading) && Schema.is(Unclosed)(reading.closing)
 
 /** Checks that a line ending at the end of the page changes nothing. */
-const unchangedByLineEnding = (tally: Tally) => (page: string) => {
-  if (endsInLineEnding(page)) return true
+const unchangedByLineEnding = (page: string) => {
   const readings = readFences(page)
   for (const ending of ["\n", "\r\n", "\r"]) {
     expect(readFences(page + ending), JSON.stringify(page)).toEqual(readings)
   }
-  tally.checked += 1
-  if (readings.some(isUnclosed)) tally.unclosedAtEnd += 1
   return true
 }
 
+// Each generator builds only pages that end without a line ending, so every
+// run checks every page, and none depends on how often a case comes up.
 describe("readFences, a line ending at the end of the page", () => {
   it.effect("changes nothing on pages that end in container markers", () =>
     Effect.gen(function* () {
-      const tally = { checked: 0, unclosedAtEnd: 0 }
-      const check = unchangedByLineEnding(tally)
-      const result = yield* Arbitrary.checkEffect(endingPages, check, {
+      const check = (page: string) => {
+        expect(readFences(page).some(isUnclosed), JSON.stringify(page)).toBe(
+          true,
+        )
+        return unchangedByLineEnding(page)
+      }
+      const result = yield* Arbitrary.checkEffect(endingPages(0), check, {
         runs: 2000,
       })
       expect(result).toMatchObject({ _tag: "Passed" })
-      expect(tally.unclosedAtEnd).toBeGreaterThan(1000)
     }),
   )
 
   it.effect("changes nothing on pages built from Markdown pieces", () =>
     Effect.gen(function* () {
-      const tally = { checked: 0, unclosedAtEnd: 0 }
-      const check = unchangedByLineEnding(tally)
-      const result = yield* Arbitrary.checkEffect(markdown, check, {
-        runs: 2000,
-      })
+      const pages = Arbitrary.map(markdown, withoutLastEndings)
+      const result = yield* Arbitrary.checkEffect(
+        pages,
+        unchangedByLineEnding,
+        { runs: 2000 },
+      )
       expect(result).toMatchObject({ _tag: "Passed" })
-      expect(tally.checked).toBeGreaterThan(1000)
     }),
   )
 })
 
 // A line of text at the left edge ends every quote and list, and with them
 // a fence inside them, since a fence cannot continue lazily. The fence stays
-// as it was: its offset, its words, and whether its author closed it.
+// as it was: its offset, its words, and whether its author closed it. Every
+// generated page has its fence in at least one container.
 describe("readFences, a paragraph after a fence in containers", () => {
   it.effect("changes nothing in the fence", () =>
     Effect.gen(function* () {
-      const tally = { checked: 0 }
-      const check = ({ page, nested }: { page: string; nested: boolean }) => {
-        if (!nested || endsInLineEnding(page)) return true
+      const check = (page: string) => {
         const readings = readFences(page)
         for (const ending of ["\n", "\r\n", "\r"]) {
           const after = readFences(page + ending + "x")
           expect(after, JSON.stringify(page)).toEqual(readings)
         }
-        tally.checked += 1
         return true
       }
-      const result = yield* Arbitrary.checkEffect(endingPlans, check, {
+      const result = yield* Arbitrary.checkEffect(endingPages(1), check, {
         runs: 2000,
       })
       expect(result).toMatchObject({ _tag: "Passed" })
-      expect(tally.checked).toBeGreaterThan(1000)
     }),
   )
 })

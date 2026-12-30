@@ -8,6 +8,7 @@ import type {
 } from "../domain/fence.ts"
 import type { MarkdownEvent, MarkdownToken, Span } from "./markdown-events.ts"
 import { entersOneOf } from "./markdown-events.ts"
+import { hiddenOpenings } from "./hidden-openings.ts"
 import { splitWords } from "./opening-line.ts"
 
 /** An event, and how many line endings of the fence start at or before it. */
@@ -20,6 +21,7 @@ const isWordPart = entersOneOf(["codeFencedFenceInfo", "codeFencedFenceMeta"])
 const isLineEnding = entersOneOf(["lineEnding"])
 const isFenceLine = entersOneOf(["codeFencedFence"])
 const isValue = entersOneOf(["codeFlowValue"])
+const isSequence = entersOneOf(["codeFencedFenceSequence"])
 const isEnter = ([kind]: MarkdownEvent): boolean => kind === "enter"
 
 /**
@@ -52,7 +54,7 @@ const wordsOf = (
 
 /**
  * A fence is closed when it has a closing line as well as its opening line.
- * Only a closed fence has content lines.
+ * Only a closed fence has content lines and hidden opening lines.
  */
 const closingOf = (
   page: string,
@@ -60,8 +62,30 @@ const closingOf = (
   span: Span,
 ): Closed | Unclosed =>
   Arr.length(Arr.filter(span.inner, isFenceLine)) > 1
-    ? { _tag: "Closed", lines: linesOf(page, shift, span) }
+    ? closedOf(page, shift, span)
     : { _tag: "Unclosed" }
+
+/**
+ * A closed fence, with its content lines and its hidden opening lines.
+ * micromark starts every fence with the sequence of its marks, so the
+ * sequence is always there, and a fence without one would have no marks
+ * for a content line to share.
+ */
+const closedOf = (page: string, shift: number, span: Span): Closed => {
+  const lines = linesOf(page, shift, span)
+  const hiddenIn = (outer: string) => hiddenOpenings(outer, lines)
+  const textOf = ([, token]: MarkdownEvent) =>
+    String.slice(page, token.start.offset + shift, token.end.offset + shift)
+  const outer = Option.map(Arr.findFirst(span.inner, isSequence), textOf)
+  return {
+    _tag: "Closed",
+    lines,
+    hiddenOpenings: Option.match(outer, {
+      onNone: () => Arr.empty(),
+      onSome: hiddenIn,
+    }),
+  }
+}
 
 /**
  * The content lines of a closed fence: one for each part between two line

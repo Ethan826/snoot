@@ -109,7 +109,7 @@ export const buildClosedFences = (plan: ClosedFencePlan): BuiltFences => {
       return { text, offset: lineOffset, spaces: 0 }
     })
     page += `${container.later}${part.marker}${end}`
-    const closing = { _tag: "Closed" as const, lines }
+    const closing = { _tag: "Closed" as const, lines, hiddenOpenings: [] }
     readings.push({ _tag: "Fence", offset, words, closing })
     page += `${end}<!-- -->${end}${end}`
   }

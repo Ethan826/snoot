@@ -21,16 +21,20 @@ export const line = (
   spaces,
 })
 
-/** The closed fence that a test expects, from offsets counted by hand. */
+/**
+ * The closed fence that a test expects, from offsets counted by hand, with
+ * the offsets of its hidden opening lines.
+ */
 export const fence = (
   offset: number,
   words: ReadonlyArray<PageText>,
   lines: ReadonlyArray<ContentLine>,
+  hiddenOpenings: ReadonlyArray<number> = [],
 ): FenceReading => ({
   _tag: "Fence",
   offset,
   words,
-  closing: { _tag: "Closed", lines },
+  closing: { _tag: "Closed", lines, hiddenOpenings },
 })
 
 /** A fence that nobody closed, which has no content lines. */

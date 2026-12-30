@@ -37,20 +37,37 @@ export const ContentLine = Schema.Struct({
 export type ContentLine = typeof ContentLine.Type
 
 /**
- * A fence that its author closed, with one content line for each line between
+ * A fence that CommonMark closes, with one content line for each line between
  * the opening line and the closing line, in the order of the page.
+ *
+ * `hiddenOpenings` holds the offset of the first backtick or tilde of each
+ * hidden opening line, in the order of the page. Most often the author forgot
+ * to close this fence, and the closing line of the example closed it instead.
+ *
+ * A content line is a hidden opening line if all of these are true. It opens
+ * a TypeScript fence: after any indentation and any markers of lists and
+ * quotes, it has three or more backticks or tildes, perhaps spaces or tabs,
+ * `ts` or `typescript`, and then a space, a tab, or the end of the line. Its
+ * marks are the character of this fence's marks, at least as many times. With
+ * backticks, no other backtick follows the marks. And no later content line
+ * closes it: such a line has only that character after its prefix, at least
+ * as many times as the opening line, and perhaps spaces or tabs, and its
+ * prefix without spaces and tabs is that of the opening line, with or
+ * without the opening line's list markers. `hiddenOpenings` in
+ * `src/format/hidden-openings.ts` finds them.
  */
 export const Closed = Schema.TaggedStruct("Closed", {
   lines: Schema.Array(ContentLine),
+  hiddenOpenings: Schema.Array(Offset),
 })
 
 /** A closed fence. See {@link Closed}. */
 export type Closed = typeof Closed.Type
 
 /**
- * A fence that nobody closed. It has no content lines. Snoot refuses a
- * TypeScript fence that nobody closed and passes over any other, so no
- * decision needs its content.
+ * A fence that CommonMark finds no closing line for. It has no content lines.
+ * Snoot refuses such a fence in any language, so no decision needs its
+ * content.
  */
 export const Unclosed = Schema.TaggedStruct("Unclosed", {})
 
@@ -62,8 +79,9 @@ export type Unclosed = typeof Unclosed.Type
  *
  * The offset is the position of the first backtick or tilde. The words are
  * the opening line after the backticks or tildes, split at spaces and tabs
- * outside double quotes. `closing` says whether the author closed the fence,
- * and only a closed fence has content lines.
+ * outside double quotes. `closing` says whether CommonMark finds a closing
+ * line for the fence. Only a closed fence has content lines and hidden
+ * opening lines.
  *
  * The words, and the lines, are in the order of the page, so their offsets
  * increase. A word with a larger offset is a later word. Code that reads a
@@ -77,10 +95,6 @@ export const Fence = Schema.TaggedStruct("Fence", {
 
 /** A code fence. See {@link Fence}. */
 export type Fence = typeof Fence.Type
-
-/** Whether the author closed the fence. */
-export const isClosed = (fence: Fence): boolean =>
-  Schema.is(Closed)(fence.closing)
 
 /**
  * A line that looks like the start of a TypeScript fence, where CommonMark

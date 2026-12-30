@@ -4,6 +4,7 @@ import { ProblemKind } from "../../src/domain/decision.ts"
 import { inSourceTestMarker } from "../../src/domain/fence-marker.ts"
 import { FenceMode } from "../../src/domain/fence-mode.ts"
 import type { ContentLine, FenceReading } from "../../src/domain/fence.ts"
+import { buildDetails, buildLost, LostPart } from "./lost-example-plan.ts"
 
 /** Where a part sits: what starts its first line, its later lines, a blank. */
 interface Container {
@@ -134,10 +135,13 @@ const FailedPart = Schema.TaggedStruct("FailedPart", {
   ending: Ending,
 })
 
-/** The choices that make one page. */
+/** The choices that make one page. `details` ends the page, if it is there. */
 export const PagePlan = Schema.Struct({
   hasMark: Schema.Boolean,
-  parts: Schema.Array(Schema.Union([FencePart, ParagraphPart, FailedPart])),
+  parts: Schema.Array(
+    Schema.Union([FencePart, ParagraphPart, FailedPart, LostPart]),
+  ),
+  details: Schema.Option(Ending),
 })
 
 /** The choices that make one page. See {@link PagePlan}. */
@@ -150,9 +154,9 @@ const decisionFor = (
   wordOffsets: ReadonlyArray<number>,
   isClosed: boolean,
 ): Decision => {
-  if (opening.isPassedOver) {
+  if (opening.isPassedOver && isClosed) {
     const language = Option.fromUndefinedOr(opening.words[0])
-    return { _tag: "PassedOver", offset, language, isClosed }
+    return { _tag: "PassedOver", offset, language }
   }
   const neverClosed: Array<Problem> = isClosed
     ? []
@@ -172,7 +176,8 @@ const decisionFor = (
 /**
  * Builds the page that a plan describes, and records every offset, word,
  * content line and decision while it writes them. A blank line, a comment
- * at the left edge, and another blank line keep each part apart.
+ * at the left edge, and another blank line keep each part apart. The
+ * `<details>` part opens a fence that nobody closes, so it comes last.
  */
 export const build = (plan: PagePlan): Built => {
   let page = plan.hasMark ? "\u{FEFF}" : ""
@@ -189,6 +194,10 @@ export const build = (plan: PagePlan): Built => {
         decision: { _tag: "Refused", offset, problems, title: none },
       })
       page += `${part.line}${part.ending}`
+    } else if (Schema.is(LostPart)(part)) {
+      const lost = buildLost(page.length, part)
+      entries.push(...lost.entries)
+      page += lost.text
     } else {
       const container: Container = containers[part.container]
       const opening: Opening = openings[part.opening]
@@ -214,7 +223,7 @@ export const build = (plan: PagePlan): Built => {
       page += isClosed ? `${container.later}${part.marker}${end}` : ""
       const wordOffsets = words.map((word) => word.offset)
       const closing = isClosed
-        ? { _tag: "Closed" as const, lines }
+        ? { _tag: "Closed" as const, lines, hiddenOpenings: [] }
         : { _tag: "Unclosed" as const }
       entries.push({
         reading: { _tag: "Fence", offset, words, closing },
@@ -222,6 +231,11 @@ export const build = (plan: PagePlan): Built => {
       })
     }
     page += `${part.ending}<!-- -->${part.ending}${part.ending}`
+  }
+  if (Option.isSome(plan.details)) {
+    const details = buildDetails(page.length, plan.details.value)
+    entries.push(...details.entries)
+    page += details.text
   }
   return { page, entries }
 }
