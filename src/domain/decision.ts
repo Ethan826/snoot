@@ -36,10 +36,8 @@ const plainModes = [
   FenceMode.enums.ShouldThrow,
 ] as const
 
-/** An example with no mode. The title comes from a name beside the marker. */
-export const Ordinary = Schema.TaggedStruct("Ordinary", {
-  title: Schema.Option(Schema.String),
-})
+/** An example with no mode. */
+export const Ordinary = Schema.TaggedStruct("Ordinary", {})
 
 /** An example with a mode other than ignore. */
 export const Moded = Schema.TaggedStruct("Moded", {
@@ -57,15 +55,22 @@ export const Example = Schema.Union([Ordinary, Moded, Ignored])
 /** What a selected fence asks for. See {@link Example}. */
 export type Example = typeof Example.Type
 
-/** Snoot checks this fence as the example describes. */
+/**
+ * Snoot checks this fence as the example describes. The title, if there is
+ * one, lets a report name the example. On a Markdown page it comes from a
+ * name beside the marker. In a documentation comment it can also come from
+ * the text after the tag of the example.
+ */
 export const Selected = Schema.TaggedStruct("Selected", {
   offset: Offset,
   example: Example,
+  title: Schema.Option(Schema.String),
 })
 
 /**
- * A closed fence in another language, or with none, that Snoot does not
- * check. It hides no example.
+ * A closed fence that Snoot does not check, and that hides no example: on a
+ * Markdown page, a fence in another language or with none; in a
+ * documentation comment, also a TypeScript fence outside an example.
  */
 export const PassedOver = Schema.TaggedStruct("PassedOver", {
   offset: Offset,

@@ -43,7 +43,7 @@ const containers = {
   quotedList: { first: "> - ", later: ">   ", blank: ">", mayStayOpen: true },
 } satisfies Record<string, Container>
 
-const ordinary: Example = { _tag: "Ordinary", title: Option.none() }
+const ordinary: Example = { _tag: "Ordinary" }
 const none = Option.none<string>()
 const { NoRun, CompileFail, Ignore } = FenceMode.enums
 
@@ -64,8 +64,6 @@ const other = (words: ReadonlyArray<string>): Opening => ({
   problems: [],
 })
 
-const titled: Example = { _tag: "Ordinary", title: Option.some("T") }
-
 const openings = {
   plain: typescript(["ts"], ordinary),
   noRun: typescript(["typescript", NoRun], { _tag: "Moded", mode: NoRun }),
@@ -75,7 +73,7 @@ const openings = {
   }),
   titled: typescript(
     ["ts", inSourceTestMarker, 'name="T"'],
-    titled,
+    ordinary,
     [],
     Option.some("T"),
   ),
@@ -167,7 +165,8 @@ const decisionFor = (
   }))
   const [first, ...rest] = [...neverClosed, ...own]
   if (first === undefined) {
-    return { _tag: "Selected", offset, example: opening.example }
+    const { example, title } = opening
+    return { _tag: "Selected", offset, example, title }
   }
   const problems = [first, ...rest] as const
   return { _tag: "Refused", offset, problems, title: opening.title }

@@ -73,7 +73,7 @@ export const prefixWithoutLists = (line: FenceLine): string =>
   String.replace(line.prefix, blanksAndListMarkers, String.empty)
 
 /** Whether the text is made of the steps of a prefix and nothing else. */
-const isPrefix = (text: string): boolean =>
+export const isPrefix = (text: string): boolean =>
   String.isEmpty(String.replace(text, prefixStep, String.empty))
 
 /**

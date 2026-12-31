@@ -13,7 +13,7 @@ If VISION.md and ARCHITECTURE.md say different things about what Snoot does,
 follow VISION.md, and tell the owner about the conflict.
 
 There is no working tool yet. `src` has the code that finds the fences in a
-Markdown page.
+Markdown page and in a documentation comment.
 
 ## Commands
 
@@ -38,6 +38,23 @@ When you report the result of a check, say what the check leaves out. We once
 compared the lines of each fence with the output of micromark and reported no
 differences. The comparison ignored blank lines at the end of a fence, and two
 bugs were there.
+
+Before you rely on such a comparison, list what its random inputs vary, and
+what the script has in common with the code of Snoot. In M1b, the task that
+reads documentation comments, each random comment had one kind of line ending,
+and our script joined the lines in the same way as the code. So the comparison
+missed a bug with mixed line endings.
+
+When a task sets a number for how much the code may read or compute, say where
+the number comes from. Before the first review, run a random search for inputs
+that break the limit. In M1b, the reviews found the slow comments one at a
+time. A search that repeated random groups of lines then found many more in a
+minute. The task gave no reason for its limit, and the owner had to raise it at
+the end.
+
+In a report, give only numbers that a command printed. We once worked out the
+length of a comment by hand, and the number that we gave the owner was twice the
+real one.
 
 ## Architecture
 

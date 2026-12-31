@@ -1,4 +1,4 @@
-import { Array as Arr, Match, Option, pipe, Result, Schema } from "effect"
+import { Array as Arr, Match, Option, Result, Schema } from "effect"
 import type { Decision, Example, Problem } from "../domain/decision.ts"
 import { Moded, ProblemKind } from "../domain/decision.ts"
 import type { FailedOpening, Fence, PageText } from "../domain/fence.ts"
@@ -11,10 +11,13 @@ import {
   problemAt,
   problemOrder,
 } from "./opening-problems.ts"
-import { classifyWord, isBlank, OpeningWord } from "./opening-words.ts"
+import { classifyWord, firstGoodName, OpeningWord } from "./opening-words.ts"
 
 const isPlainMode = Schema.is(Moded.fields.mode)
 const isSelectedLanguage = Schema.is(FenceLanguage)
+
+/** An example with no mode. */
+const ordinaryExample: Example = { _tag: "Ordinary" }
 
 /**
  * Decides what Snoot does with a fence or a failed opening.
@@ -101,6 +104,7 @@ const judge = (fence: Fence, words: ReadonlyArray<OpeningWord>): Decision => {
     _tag: "Selected",
     offset: fence.offset,
     example,
+    title: firstGoodName(words),
   })
   const selectOrRefuse = () =>
     Result.match(exampleOf(words), {
@@ -113,7 +117,11 @@ const judge = (fence: Fence, words: ReadonlyArray<OpeningWord>): Decision => {
   })
 }
 
-/** The title of a refusal is the first name that is not blank. */
+/**
+ * The title of a refusal is the first name that is not blank. A selected
+ * fence has the same title: its first name, if it has one, is not blank,
+ * because a blank first name is a problem.
+ */
 const refused = (
   { offset }: Fence,
   problems: Arr.NonEmptyReadonlyArray<Problem>,
@@ -125,29 +133,14 @@ const refused = (
   title: firstGoodName(words),
 })
 
-const firstGoodName = (words: ReadonlyArray<OpeningWord>) =>
-  pipe(
-    Arr.filter(words, OpeningWord.$is("Name")),
-    Arr.findFirst((name) => !isBlank(name.value)),
-    Option.map((name) => name.value),
-  )
-
 /** What the first mode asks for, or an ordinary example if there is none. */
 const exampleOf = (
   words: ReadonlyArray<OpeningWord>,
 ): Result.Result<Example, Problem> =>
   Option.match(Arr.findFirst(words, OpeningWord.$is("Mode")), {
-    onNone: () => Result.succeed(ordinaryExample(words)),
+    onNone: () => Result.succeed(ordinaryExample),
     onSome: ({ mode, offset }) => modeExample(mode, offset, words),
   })
-
-const ordinaryExample = (words: ReadonlyArray<OpeningWord>): Example => ({
-  _tag: "Ordinary",
-  title: pipe(
-    Arr.findFirst(words, OpeningWord.$is("Name")),
-    Option.map((name) => name.value),
-  ),
-})
 
 const modeExample = (
   mode: FenceMode,

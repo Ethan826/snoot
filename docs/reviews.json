@@ -14,18 +14,18 @@
       "note": "Three rounds ended clean. The section on Markdown then changed, and one more round had two strong findings and five weak ones. All seven were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
     },
     "README.md": {
-      "sha256": "1e35b6fef9e8e8470a77dfa99054372c6b755516e004bd74ba74273a74b3ba65",
+      "sha256": "4b86e7eee28865497fb1640dcd30f1b9d3ec07a97b867625eb47aeedc09760ea",
       "size": "M",
       "result": "accepted by the owner",
       "date": "2026-12-30",
-      "note": "Two rounds, the limit. Two weak findings are open. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that."
+      "note": "Two rounds, the limit. Two weak findings are open. The owner accepted the text as it stands. On 2026-12-30, the sentence about what the repository contains was corrected twice without a review, and the owner accepted that."
     },
     "AGENTS.md": {
-      "sha256": "f5e4203e16a92db5f02f1b9b69d698da75f1ba6f816786b38e22ea9238c5b0e9",
+      "sha256": "4abc23545ce4b48b6454fd85f62ba6cc05e2d7daf697d6b3b79441dc15504c1f",
       "size": "L",
-      "result": "clean",
+      "result": "accepted by the owner",
       "date": "2026-12-30",
-      "note": "The review covers the text outside the shared block, which comes from the skills repository."
+      "note": "The review covers the text outside the shared block, which comes from the skills repository. On 2026-12-30, three rules and one sentence were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands."
     },
     "docs/dependency-intake.md": {
       "sha256": "57581601f727429d50697005e9a725acb46e183bfae4c3833f38ac1da3d7aa0c",
@@ -56,11 +56,11 @@
       "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that."
     },
     "REVIEW.md": {
-      "sha256": "8dc51eee44c511b44f887ce9eeb4c162d6c931443f7c2f453b1836bcfaf86ef5",
+      "sha256": "ba5fe757c35e16fc2de397e9696ae153b69f0b40e99775f10697ffb0614b5396",
       "size": "XL",
       "result": "accepted by the owner",
       "date": "2026-12-30",
-      "note": "Three rounds, the limit. The last round had one strong finding and 13 weak ones. The strong one and five of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands."
+      "note": "Three rounds, the limit, on the text before M1a2. On 2026-12-30, the sections on M1a2 and M1b were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands."
     },
     "docs/tasks/m1a2-lost-examples.md": {
       "sha256": "37c8597841bd5802f595f6ee0b88bd8e8719db220ce56843ea6ae8fcc5c72a95",
@@ -70,11 +70,11 @@
       "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. No auditor has read the text since then. The owner chose this order and accepted the text as it stands."
     },
     "docs/tasks/m1b-read-comments.md": {
-      "sha256": "00083f41e5250f8965e7ac56c11ee17b710702665b9bd8986b5303b862a85b16",
+      "sha256": "1a0d8a147522546cf48d88285737f761e53eceb92499db2d9336a82e6ed8bc26",
       "size": "XL",
       "result": "accepted by the owner",
       "date": "2026-12-30",
-      "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. No auditor has read the text since then. The owner chose this order and accepted the text as it stands."
+      "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. After the implementation, rules and rulings were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands."
     }
   },
   "awaiting": {}

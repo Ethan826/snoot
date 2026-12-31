@@ -134,6 +134,64 @@ Claude wrote the code for the first task on 2026-12-29 and 2026-12-30, in the Ta
 
 We also checked the code with scripts that build random pages. One script compared the content of each fence with the output of micromark. It found no difference while a bug was still there, because it ignored blank lines at the end of a fence. A later script counted the lines of every closed fence, and found no difference in the final code.
 
+## Examples that Snoot lost
+
+When we planned M1b, we saw that the code of the first task could lose an example without a report. For example, an author forgets to close a `js` fence, and the closing line of the next example closes it. [M1a2](docs/tasks/m1a2-lost-examples.md) makes Snoot refuse such fences. Codex reviewed the task in operation `mya07xdg-ks4a0u`, and had nine findings about exact boundaries and about tests that could not fail. The owner approved the rules, and decided that Snoot counts a refused fence only as a refusal. The code needed two corrections, and the last review by Codex had no findings.
+
+Snoot still refuses one kind of correct page, in which a fence shows an example cut off before its end. An author can avoid that with a longer outer fence.
+
+## Implementation of the comment task
+
+[M1b](docs/tasks/m1b-read-comments.md) finds the examples in a documentation comment. Codex reviewed the task in operation `myafazu0-9992zv`, and had ten findings. Claude wrote the code on 2026-12-30, in the Tarlatan session `myaflxnm-pozq48`. Codex and Claude each reviewed the code three times. We corrected it three times, and the owner approved the third correction.
+
+The first review found a wrong result. In a comment with mixed line endings, Snoot could lose a blank line, and then refuse a correct example after an HTML tag. Our own comparison had not found this, for the reasons that [AGENTS.md](AGENTS.md#commands) gives.
+
+Most of the other findings were about comments that took too long. In the worst case, Snoot read a comment again for every closing line with a tag after it, as in `` ``` @param x @see y ``. For comments of that shape, Snoot now reads at most about five times the length. Other shapes read more, as the owner's second decision below says.
+
+The owner decided three things:
+
+- A tag does not count if its line starts with three or more backticks, no other backtick comes between them and the tag, and a backtick follows the tag.
+- `readFences` may read twenty times the length of a comment. The task said ten. In the last review, Codex found a comment for which `readFences` reads 11.3 times the length, and the number does not grow with the comment. We then searched about 3,100 groups of lines, and the worst number was 14.3. The search does not prove that no comment is worse. Both comments are below.
+- The owner overruled one finding. It asked for a test of the answers of `holdsAt` in `src/format/comment-probe.ts`, which decides only whether to read further. We broke the function in two ways, and no result changed.
+
+Each comment below is a group of lines that repeats. `<99 x>` means 99 times the letter `x`, and `<199 spaces>` means 199 spaces.
+
+The comment that Codex found, in operation `myataak5-cymogu`:
+
+`````text
+  ```
+<99 x>
+- ```
+<14 spaces>@param x
+   ``` @param t
+````
+```ts
+<199 spaces>``` @param x
+`````
+
+The worst comment of our search:
+
+`````text
+  ```
+- ```
+<6 spaces>@param x
+   ``` @param t
+<321 x>
+````
+<900 x>
+```ts
+<300 x>
+<485 x>
+<199 spaces>``` @param x
+`````
+
+These points are open:
+
+- No test has either comment above yet. The next task starts with one for each, with the limit of twenty.
+- micromark is slow on a line with many list markers. Outside a fence, a line with 16,000 characters of `- ` and then a word takes about five seconds in Bun, in a comment and on a Markdown page.
+- Four tests of the first task can take longer than their limit of five seconds when the computer is busy. A longer limit needs the owner's approval.
+- Heald is a parser library that the owner wrote. When it can split text into words, which is planned for its version 2.0, should it read the words of an opening line and the directives, such as `// =>`, of [task M1d](docs/tasks/m1a-find-fences.md)? micromark would still read the Markdown.
+
 ## Other languages
 
 On 2026-12-29 we compared the design with the documentation of eight tools: [Rust](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html), [Python](https://docs.python.org/3/library/doctest.html), [Elixir](https://ex-unit.hexdocs.pm/ExUnit.DocTest.html), [Go](https://pkg.go.dev/testing), [Julia](https://documenter.juliadocs.org/stable/man/doctests/), [Haskell](https://github.com/sol/doctest), [Scala's mdoc](https://scalameta.org/mdoc/docs/modifiers.html), and [D](https://dlang.org/spec/unittest.html). Two agents read the pages and reported on them. Neither read all of the Python page.

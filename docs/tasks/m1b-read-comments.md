@@ -46,15 +46,16 @@ A block tag divides the comment into parts. TSDoc has these block tags: `@decora
 - A tag starts at the start of a line or after a space or a tab. A space, a tab, or the end of the line follows its name.
 - A tag inside a fence, or on the opening line of a fence, is not a tag. If a fence is unclosed, no tag after it counts, even after the end of the quote or list that the fence is in. Snoot refuses that fence, so the run fails.
 - A tag in inline code is not a tag. A tag is in inline code if its line has an odd number of backticks before the tag, and at least one after it.
+- A tag does not count if its line starts with three or more backticks, no other backtick comes between them and the tag, and a backtick follows the tag, as in ```` ```` @param `x` ````. Spaces, tabs, or the markers of quotes and lists can come before the first backticks. Such a line opens no fence in CommonMark. Decide this from the line alone, even inside a fence or HTML.
 - A tag in an HTML comment is not a tag, so an author can leave out an example. The tag is in a comment if the last `<!--` before it in its part has no `-->` between it and the tag, and the documentation comment has a `-->` after the tag.
 - An example ends at the next block tag. Other tags, such as `@public` or a tag that TSDoc does not know, do not end it.
 - The title is the text after the tag, up to the end of the line or the next block tag on the same line, without the spaces and tabs around it. If nothing is left, the example has no title. If the rest of the line starts with an opening line of a TypeScript fence, the example has no title, and Snoot refuses the line. Other text is a title, even if backticks follow it or if it is the opening line of another language.
 
 A part starts at the `@` of its tag and ends before the `@` of the next block tag, or at the end of the comment. The first part starts at the beginning of the comment and has no tag. Read each part with `readFences` as a page of its own. A list or an HTML block then ends at the next block tag, so that Markdown before a tag does not change how the fences after it are read.
 
-To decide whether a tag is inside a fence, read the text from the start of the part up to the tag with `readFences`. The tag is inside a fence if the last fence of that text is unclosed. The result of `readFences` needs no change for this.
+To decide whether a tag is inside a fence, read the text from the start of the part up to the tag with `readFences`. The tag does not count if any fence of that text is unclosed. The result of `readFences` needs no change for this.
 
-The work must grow in step with the length of the comment. When a tag is inside a fence, do not read again up to each later tag. Read twice as much text as before, until the fence is closed or the comment ends, and then go on after the fence. The number of characters that `readFences` reads is at most ten times the length of the comment.
+The work must grow in step with the length of the comment. When a tag is inside a fence, do not read again up to each later tag. Read twice as much text as before, until the fence is closed or the comment ends, and then go on after the fence. The number of characters that `readFences` reads is at most twenty times the length of the comment. The limit is there to find work that grows faster than the comment. For the worst comment that we found, `readFences` reads 14.3 times the length, and the number stays the same for a longer comment of that kind. Twenty leaves room above it.
 
 ## The decision
 
@@ -91,6 +92,13 @@ When the opening line is on the line of the tag, the line that the author meant 
 7. Coordinator, 2026-12-30: follow CommonMark for fences. TSDoc does not read a fence of tildes, a fence of four backticks, or an indented fence, and it reads a fence right after an HTML tag, which Snoot refuses.
 8. Coordinator, 2026-12-30: a tag that is not one of TSDoc's block tags does not end an example, so Snoot checks more fences. TSDoc does the same.
 9. Owner, 2026-12-30: a tag in an HTML comment does not start an example. TSDoc starts one there.
+
+We added these rulings while Claude wrote the code:
+
+10. Owner, 2026-12-30: a tag does not count if its line starts with three or more backticks, no other backtick comes between them and the tag, and a backtick follows the tag. TSDoc finds a tag there after six backticks, and none after four. Without this rule, Snoot reads the comment again for each such line.
+11. Owner, 2026-12-30: `readFences` may read twenty times the length of the comment. The limit was ten. The tests keep ten for the comments that they have.
+12. Coordinator, 2026-12-30: no tag counts after an unclosed fence in the same part, even if a later fence is closed.
+13. Coordinator, 2026-12-30: the opening line on the line of the tag can have the markers of quotes and lists before its backticks or tildes, as in `` @example > ```ts ``. Snoot refuses it, and does not take it as a title.
 
 ## Tests
 
@@ -133,6 +141,9 @@ These rows test `readComment`. Put the comment after some other text in the file
 | Under `@remarks`, a `js` fence that the author forgot to close, and then `@example` with a `ts` fence | Reports a closed `js` fence and nothing else |
 | The same without the last closing line | Reports `HidesExample`, or passes over the fence |
 | `@example` with `` ```ts `` after it on the same line, a content line, and `` ``` ``, and the same with `~~~typescript` and `~~~` | Takes the opening line as the title, or reports only one of the two refusals |
+| `@example` with `` > ```ts `` after it on the same line, and the same with the markers of a list | Takes the line as the title |
+| ```` ```` @example `x` ````, and then a `ts` fence: at the start of a line, after `> `, after four spaces, inside a fence, and after `<p>` | Finds the tag |
+| ```` ```` @example x ```` in a fence of three backticks | Finds no tag, although the text before it closes the fence |
 | `@example My title`, and then `` ```ts `` on the same line, a blank line, and a `ts` fence | Refuses the line of the tag, or gives the fence no title |
 | `@example` with `` ```tsx `` after it on the same line, a blank line, and a `ts` fence | Refuses the opening line of any language, or gives the fence no title |
 | A comment that ends inside a fence | Says that the author closed the fence |
@@ -179,5 +190,5 @@ The coordinator does the steps that M1a lists, and also these:
 ## Done when
 
 - The conditions of [M1a](m1a-find-fences.md#done-when) are met for the tables and properties here.
-- The coordinator has compared the code with TSDoc 0.17.1 on at least 40,000 random comments, outside the repository, because TSDoc is not a dependency. Each example of a comment has a title of its own and a fence, so that the titles show which examples each program found. The two lists of titles are the same, or a difference comes from ruling 5, 7, or 9. The coordinator records the seed, and counts the comments and the examples for each kind of difference.
-- The coordinator has counted the characters that `readFences` reads for a comment with 10,000 tags, and for one with 10,000 tags inside one fence. Both counts are at most ten times the length of the comment.
+- The coordinator has compared the code with TSDoc 0.17.1 on at least 40,000 random comments, outside the repository, because TSDoc is not a dependency. Each example of a comment has a title of its own and a fence, so that the titles show which examples each program found. The two lists of titles are the same, or a difference comes from ruling 5, 7, 9, or 10. The coordinator records the seed, and counts the comments and the examples for each kind of difference.
+- The coordinator has counted the characters that `readFences` reads for a comment with 10,000 tags, and for one with 10,000 tags inside one fence. Both counts are at most twenty times the length of the comment.

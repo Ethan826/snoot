@@ -29,6 +29,16 @@ const decodeMode = Schema.decodeUnknownOption(FenceMode)
 /** Whether a value is empty or has only spaces and tabs. */
 export const isBlank = (value: string): boolean => blankPattern.test(value)
 
+/** The value of the first name that is not blank, which names an example. */
+export const firstGoodName = (
+  words: ReadonlyArray<OpeningWord>,
+): Option.Option<string> =>
+  pipe(
+    Arr.filter(words, OpeningWord.$is("Name")),
+    Arr.findFirst((name) => !isBlank(name.value)),
+    Option.map((name) => name.value),
+  )
+
 /**
  * Reads one word for its meaning: a mode, the marker, a reason, a name, or a
  * word that has none of these forms. `reason="a"name="b"` is one unknown word.

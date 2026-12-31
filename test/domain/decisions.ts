@@ -35,7 +35,8 @@ export const problem = (kind: ProblemKind, offset: number): Problem => ({
 export const ordinary = (title?: string): Decision => ({
   _tag: "Selected",
   offset: 0,
-  example: { _tag: "Ordinary", title: Option.fromUndefinedOr(title) },
+  example: { _tag: "Ordinary" },
+  title: Option.fromUndefinedOr(title),
 })
 
 /** An example with a mode other than ignore. */
@@ -43,6 +44,7 @@ export const moded = (mode: PlainMode): Decision => ({
   _tag: "Selected",
   offset: 0,
   example: { _tag: "Moded", mode },
+  title: Option.none(),
 })
 
 /** An ignored example with its reason. */
@@ -50,6 +52,7 @@ export const ignored = (reason: string): Decision => ({
   _tag: "Selected",
   offset: 0,
   example: { _tag: "Ignored", reason },
+  title: Option.none(),
 })
 
 /** A closed fence that Snoot passes over. */
