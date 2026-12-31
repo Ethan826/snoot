@@ -75,6 +75,13 @@
       "result": "accepted by the owner",
       "date": "2026-12-30",
       "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. After the implementation, rules and rulings were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands."
+    },
+    "docs/tasks/m1b2-html-comments.md": {
+      "sha256": "89991364ea2b2cdaef6240e300beaedddef68c9c559f839007442becbaa25bdb",
+      "size": "M",
+      "result": "accepted by the owner",
+      "date": "2026-12-30",
+      "note": "No full review of this text. One auditor read an earlier draft, with a narrower rule, as its builder. The coordinator then tested the claims of this draft in a copy of the code. The owner accepted the text for its Codex review."
     }
   },
   "awaiting": {}
