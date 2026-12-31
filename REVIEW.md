@@ -187,10 +187,27 @@ The worst comment of our search:
 
 These points are open:
 
-- No test has either comment above yet. The next task starts with one for each, with the limit of twenty.
 - micromark is slow on a line with many list markers. Outside a fence, a line with 16,000 characters of `- ` and then a word takes about five seconds in Bun, in a comment and on a Markdown page.
-- In a documentation comment, `<!--` counts as the start of an HTML comment even in a code fence or in inline code. If `-->` comes later in the comment, a tag between the two does not count, and Snoot passes over the example without an error. The owner decided that `<!--` in code no longer starts a comment. A small task will make that change before M1b is published.
 - Heald is a parser library that the owner wrote. When it can split text into words, which is planned for its version 2.0, should it read the words of an opening line and the directives, such as `// =>`, of [task M1d](docs/tasks/m1a-find-fences.md)? micromark would still read the Markdown.
+
+## A tag in an HTML comment
+
+By the first rules of M1b, a tag in an HTML comment did not count. Snoot also took `<!--` in code for the start of a comment, and could then pass over an example without an error. The owner first decided that `<!--` in code does not start a comment. An agent then read the draft of that rule as its builder, and found seven more kinds of comment in which the rule loses an example. The owner removed the rule, so a tag in an HTML comment counts, as in TSDoc. [M1b2](docs/tasks/m1b2-html-comments.md) describes the change.
+
+Codex reviewed the task in operation `myav831a-stf2cw`, and had six findings. Claude wrote the code on 2026-12-30, in the Tarlatan session `myaxdf8x-pq1wlb`. The first review of the code found that no test failed if the old rule came back in one of the two places that had used it. We added a test, and the last review by Codex had no findings.
+
+We compared the code with a separate version of the rules on 281,595 random comments, with the seeds 411, 52222 and 633333, and found no difference. With the old rule, the same comparison found 2,357 differences in 20,292 comments. The random comments vary the tags, the fences, the quotes and lists, the place of `<!--` and `-->`, the stars, the indentation, and the line endings. Both versions use `readFences`, so the comparison cannot find a mistake there.
+
+We also compared the titles of the examples with those of TSDoc 0.17.1 on 40,000 random comments, with the seed 818. Of these, 4,005 have a tag in an HTML comment, and none of them differs. The other differences come from rulings 5 and 7 of M1b:
+
+| Kind of comment | Comments | Examples that Snoot found | Comments that differ |
+| --- | --- | --- | --- |
+| A fence on the line of the tag | 3,884 | 6,465 | 594 |
+| An HTML tag | 4,023 | 7,842 | 38 |
+| A fence of tildes | 3,947 | 11,693 | 3,163 |
+| A fence that nobody closed | 4,054 | 6,675 | 657 |
+
+One row of the test table in the task described a test that could not fail. The tag in inline code had no space before its `@`, so it was never a tag. The implementer found this by trying a wrong program for the row, and we corrected the row.
 
 ## Other languages
 

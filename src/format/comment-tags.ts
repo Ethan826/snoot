@@ -29,10 +29,6 @@ export interface Tag {
    * line. See `followsTicks` in `comment-ticks.ts`.
    */
   readonly followsTicks: boolean
-  /** The last `<!--` before it, if no `-->` comes between them. */
-  readonly openComment: Option.Option<number>
-  /** Whether a `-->` comes after it in the comment. */
-  readonly hasCommentEnd: boolean
   /**
    * Whether the text of its line before it has the form of a closing line:
    * a prefix, backticks or tildes, and spaces or tabs. Only then can the
@@ -52,8 +48,6 @@ interface Marks {
    * backticks.
    */
   readonly tickRuns: ReadonlyArray<number>
-  readonly opens: ReadonlyArray<number>
-  readonly closes: ReadonlyArray<number>
 }
 
 /** The marks of one kind in a range of the text. */
@@ -80,8 +74,6 @@ const blockTag =
 const atAfterMarks = /@(?<=[`~][ \t]+@)/g
 
 const exampleName = "example"
-const commentOpen = "<!--"
-const commentClose = "-->"
 const pairs = 2
 
 /** Every block tag of the Markdown, in order. */
@@ -91,8 +83,6 @@ export const findTags = (comment: CommentText): ReadonlyArray<Tag> => {
     tildes: positionsOf(comment.text, /~/g),
     afterMarks: positionsOf(comment.text, atAfterMarks),
     tickRuns: tickRunsOf(comment.text),
-    opens: positionsOf(comment.text, /<!--/g),
-    closes: positionsOf(comment.text, /-->/g),
   }
   const tagOf = (found: RegExpMatchArray) =>
     Option.map(Option.fromUndefinedOr(found.index), (at) =>
@@ -124,8 +114,6 @@ const describeTag = (
     previousLineStart: previous.start,
     isInInlineCode: isInInlineCode(marks.backticks, at, line),
     followsTicks: followsTicks(marks.backticks, marks.tickRuns, at, line),
-    openComment: openComment(marks, at),
-    hasCommentEnd: countBefore(marks.closes, at) < Arr.length(marks.closes),
     followsClosing: followsClosing(comment.text, marks, at, line.start),
   }
 }
@@ -191,17 +179,4 @@ const isInInlineCode = (
   const before = countBefore(backticks, at) - countBefore(backticks, line.start)
   const after = countBefore(backticks, line.end) - countBefore(backticks, at)
   return before % pairs === 1 && after > 0
-}
-
-/** The last `<!--` that ends before the tag, if no `-->` follows it there. */
-const openComment = (marks: Marks, at: number): Option.Option<number> => {
-  const lastOpenStart = at - String.length(commentOpen)
-  const lastCloseStart = at - String.length(commentClose)
-  const opensBefore = countBefore(marks.opens, lastOpenStart + 1)
-  const closesBefore = countBefore(marks.closes, lastCloseStart + 1)
-  const isOpen = (open: number) => {
-    const afterOpen = open + String.length(commentOpen)
-    return closesBefore === countBefore(marks.closes, afterOpen)
-  }
-  return Option.filter(Arr.get(marks.opens, opensBefore - 1), isOpen)
 }

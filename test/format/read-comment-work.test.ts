@@ -105,6 +105,14 @@ describe("readComment, work that grows with the comment", () => {
     expect(closing).toBeLessThanOrEqual(budget * text.length)
   }, 60_000)
 
+  it("reads ten thousand examples after one <!-- within the budget", () => {
+    const example = " * @example T\n * ```ts\n * a\n * ```\n"
+    const text = `/**\n * <!--\n${example.repeat(count)} * -->\n */`
+    const { readings, fences } = measure(text)
+    expect(readings).toEqual(Option.some(count))
+    expect(fences).toBeLessThanOrEqual(budget * text.length)
+  }, 60_000)
+
   it("checks ten thousand tags after one run of marks once each", () => {
     const tags = "@param x ".repeat(count)
     const text = `/**\n * @remarks\n * \`\`\`\`js\n * \`\`\` ${tags}\n * \`\`\`\`\n */`

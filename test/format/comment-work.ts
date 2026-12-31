@@ -13,9 +13,16 @@ export const count = 10_000
 
 /**
  * `readFences` may read at most this many times the length of the comment in
- * these tests. The task allows twenty, and these comments need fewer than ten.
+ * most of these tests. These comments need fewer than ten.
  */
 export const budget = 10
+
+/**
+ * `readFences` may read at most this many times the length of a comment, by
+ * ruling 11 of M1b. The two comments in REVIEW.md need more than ten, so
+ * their tests use this limit.
+ */
+export const ruledBudget = 20
 
 /** The characters of the first argument of every recorded call. */
 const charactersGiven = (calls: ReadonlyArray<readonly [string]>) =>

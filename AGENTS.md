@@ -46,6 +46,10 @@ published that micromark, the Markdown reader that Snoot uses, gave every
 position right in 20,000 random texts. The script compared each text with
 itself, so it could not fail.
 
+Before you ask the owner to approve a task, run each row of its test table
+against the wrong program in that row, in a copy of the code. In M1b2, one row
+described a test that could not fail, and only the implementer noticed.
+
 Before you rely on a script that compares Snoot with another program, list what
 its random inputs vary, and what the script has in common with the code of
 Snoot. In M1b, the task that reads documentation comments, each random comment

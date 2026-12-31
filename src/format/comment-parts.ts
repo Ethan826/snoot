@@ -47,8 +47,8 @@ const growth = 2
 /**
  * Splits the Markdown of a comment into parts at the block tags that count.
  *
- * A tag does not count if it is in inline code, or in an HTML comment that
- * starts in its part and ends later in the comment. It does not count if the
+ * A tag does not count if it is in inline code. A tag in an HTML comment
+ * counts as it does anywhere else, as in TSDoc. A tag does not count if the
  * text of its line before it is a prefix of spaces, tabs, and the markers of
  * quotes and lists, then three or more backticks, then text with no
  * backtick, and a backtick follows it on its line, as in "```` @param `x`".
@@ -91,7 +91,7 @@ export const splitParts = (
 }
 
 const step = (comment: Comment, scan: Scan, tag: Tag): Scan =>
-  isHidden(scan.start, tag) ? scan : checkFences(comment, scan, tag)
+  isHidden(tag) ? scan : checkFences(comment, scan, tag)
 
 /** Decides from a reading that covers the tag, or reads up to the tag. */
 const checkFences = (comment: Comment, scan: Scan, tag: Tag): Scan => {

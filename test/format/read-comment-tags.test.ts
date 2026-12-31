@@ -207,8 +207,14 @@ describe("readComment, which text is a tag", () => {
     " */",
   ]
 
-  it("finds no tag in an HTML comment", () => {
-    expect(read(inComment)).toEqual(Option.some([outside(tsFence(157, "b"))]))
+  // The example does not end at -->, so the fence after it is in the example.
+  it("finds a tag in an HTML comment", () => {
+    expect(read(inComment)).toEqual(
+      Option.some([
+        inExample(tsFence(129), "T"),
+        inExample(tsFence(157, "b"), "T"),
+      ]),
+    )
   })
 
   it("finds a tag after <!-- with no --> after it", () => {

@@ -6,7 +6,7 @@ The owner decides what Snoot does. The coordinator runs Tarlatan, the tool that 
 
 ## Problem
 
-In [M1b](m1b-read-comments.md), a tag in an HTML comment is not a tag. Snoot looks for `<!--` before the tag, and also finds it in code. In this documentation comment, no HTML comment starts:
+As we first wrote [M1b](m1b-read-comments.md), a tag in an HTML comment is not a tag. Snoot looks for `<!--` before the tag, and also finds it in code. In this documentation comment, no HTML comment starts:
 
 ````text
 /**
@@ -55,7 +55,7 @@ The rules for tests in [M1b](m1b-read-comments.md#tests) apply. Compare the whol
 | A closed `html` fence with the content line `<!--`, and then `@example T` | The code before this task |
 | `<a title="<!--">x</a>` on its own line, and then `@example T` | The code before this task |
 | A closed `html` fence with the content lines `<!--` and `@example no`, and then `@example T` | Finds every tag after `<!--`, even in a fence |
-| `<!--`, then `` `@example no` `` in inline code, and then `@example T` | Finds every tag after `<!--`, even in inline code |
+| `<!--`, then `` ` @example no ` `` in inline code, a `ts` fence, and then `@example T`. The first fence is a failed opening outside an example | Finds every tag after `<!--`, even in inline code |
 | `@example T`, then `<!--`, `@param x`, and `-->`, each on its own line, and then a second `ts` fence. The second fence is outside an example | The code before this task |
 | `<!--`, a `ts` fence, and no tag | Reports a fence that no reader sees |
 | `<!--`, a `ts` fence, and then `@param x` | Reports nothing |

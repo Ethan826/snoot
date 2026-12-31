@@ -18,19 +18,15 @@ export interface Comment {
 }
 
 /**
- * Whether the tag is in inline code, or after backticks that open no fence,
- * or in an HTML comment that starts in the part that starts at `partStart`
- * and ends later in the comment. A tag is after backticks that open no fence
- * if the text of its line before it is a prefix, three or more backticks,
- * and text with no backtick, and a backtick follows it on its line. That is
- * decided from the line alone, wherever the line is.
+ * Whether the tag is in inline code, or after backticks that open no fence.
+ * A tag is after backticks that open no fence if the text of its line before
+ * it is a prefix, three or more backticks, and text with no backtick, and a
+ * backtick follows it on its line. That is decided from the line alone,
+ * wherever the line is. A tag in an HTML comment counts as it does anywhere
+ * else, as in TSDoc.
  */
-export const isHidden = (partStart: number, tag: Tag): boolean => {
-  const isInPart = (open: number) => open >= partStart
-  const isInComment =
-    Option.exists(tag.openComment, isInPart) && tag.hasCommentEnd
-  return tag.isInInlineCode || tag.followsTicks || isInComment
-}
+export const isHidden = (tag: Tag): boolean =>
+  tag.isInInlineCode || tag.followsTicks
 
 /**
  * The fence of a longer reading that holds the tag: one that starts before
@@ -79,7 +75,7 @@ export const probeOf = (
     fence.offset < tag.lineStart
   const isBlanked = (tag: Tag) =>
     tag.followsClosing
-    && !isHidden(partStart, tag)
+    && !isHidden(tag)
     && Option.exists(blockingFence(horizon, tag), isInsideBefore(tag))
   const blankOf = (tag: Tag): Blank => ({
     from: tag.start,
