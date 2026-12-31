@@ -1,5 +1,7 @@
 # M1b2: count a tag in an HTML comment
 
+Ethan Kent, the owner of Snoot, approved this task for implementation on 2026-12-30.
+
 The owner decides what Snoot does. The coordinator runs Tarlatan, the tool that starts each agent. The implementer writes the code.
 
 ## Problem
@@ -44,28 +46,36 @@ An author who wants to keep an example that does not work can write `ts ignore r
 
 ## Tests
 
-The rules for tests in [M1b](m1b-read-comments.md#tests) apply. Compare the whole result, with every offset. `@example T` has a closed `ts` fence under it, and `-->` is on the last line of each comment.
+The rules for tests in [M1b](m1b-read-comments.md#tests) apply. Compare the whole result, with every offset. In this table, `@example T` has a closed `ts` fence under it. `-->` is on the last line of each comment, unless the row puts it somewhere else.
 
 | Comment | Wrong program |
 | --- | --- |
-| `<!--` on its own line, and then `@example T` | The code before this task |
+| `<!--` on its own line, `@example T`, `-->` on its own line, and then a second `ts` fence. Both fences are in the example `T` | The code before this task, and a program that ends the example at `-->` |
 | `` `<!--` `` in inline code, and then `@example T` | The code before this task |
 | A closed `html` fence with the content line `<!--`, and then `@example T` | The code before this task |
+| `<a title="<!--">x</a>` on its own line, and then `@example T` | The code before this task |
+| A closed `html` fence with the content lines `<!--` and `@example no`, and then `@example T` | Finds every tag after `<!--`, even in a fence |
+| `<!--`, then `` `@example no` `` in inline code, and then `@example T` | Finds every tag after `<!--`, even in inline code |
+| `@example T`, then `<!--`, `@param x`, and `-->`, each on its own line, and then a second `ts` fence. The second fence is outside an example | The code before this task |
 | `<!--`, a `ts` fence, and no tag | Reports a fence that no reader sees |
 | `<!--`, a `ts` fence, and then `@param x` | Reports nothing |
 
-The first row replaces the test of M1b that finds no tag in an HTML comment. The test of M1b with `<!--` and no `-->` after it stays as it is. The fourth row passes before this task, so the implementer shows with a wrong program that it can fail.
+The first row uses the comment of the M1b test that finds no tag in an HTML comment, and replaces that test. The test of M1b with `<!--` and no `-->` after it stays as it is. The row with no tag passes before this task, so the implementer shows with a wrong program that it can fail.
 
 Count the characters that `readFences` reads for each of the two comments in [REVIEW.md](../../REVIEW.md#implementation-of-the-comment-task). Repeat the lines 200 times, without a star before each line, between `/**` and `*/`. The limit is twenty times the length of the comment. The other tests of this kind keep their limit of ten, so this needs a second constant in `test/format/comment-work.ts`. The code before this task passes these two tests, and the implementer shows with a wrong program that each can fail.
 
+Those two comments have no `<!--`. Add a third test of this kind, with the limit of ten: `<!--`, then 10,000 lines of `@example T`, and then `-->`. The wrong program gives `readFences` the text from `<!--` up to each tag.
+
 ## Rules
 
-The rules of [M1a](m1a-find-fences.md#rules) and [M1b](m1b-read-comments.md#rules) apply. Remove no other test.
+The rules of [M1a](m1a-find-fences.md#rules) and [M1b](m1b-read-comments.md#rules) apply. The implementer edits no document. The coordinator makes the edits to documents that the last section lists. Remove no other test.
 
 ## Done when
 
 - The conditions of [M1a](m1a-find-fences.md#done-when) are met for the tests here.
 - `rg "openComment|hasCommentEnd" src` finds nothing.
-- The coordinator has compared the code with a separate version of the rules on at least 200,000 random comments with `<!--` and `-->` in them. Before that, the coordinator puts the old rule back in a copy, and sees that the comparison finds it.
-- The coordinator has compared the code with TSDoc 0.17.1 as in M1b. An HTML comment no longer makes a difference between the two lists of titles.
-- The coordinator has corrected the rule and ruling 9 in M1b, and the open points in REVIEW.md that this task closes.
+- The coordinator has compared the code with a separate version of the rules on at least 200,000 random comments, and found no difference. The comparison covers every field of the result of `readComment`, with every offset, and the decision for each fence. At least 20,000 of the comments have a block tag between `<!--` and `-->`. The random comments also have `<!--` in inline code, in a fence, and in an attribute, and mixed line endings. The coordinator records the seeds, what the random comments vary, and what the script has in common with the code. Both use `readFences`, so the comparison cannot find a mistake in `readFences`.
+- Before that, the coordinator has run the comparison on the code with the old rule, and seen it find differences.
+- The coordinator has compared the code with TSDoc 0.17.1 as in M1b. This compares only the titles of the examples that have a fence. Each difference comes from ruling 5, 7, or 10 of M1b, and none comes from a tag in an HTML comment. The random comments have no fence that an HTML comment hides after the tag. TSDoc counts such a fence, and Snoot does not, because no reader sees it. The coordinator records the seed, and counts the comments and the examples for each kind of difference.
+- The coordinator has corrected these parts of M1b: the rule on HTML comments, ruling 9, the row of the test table for a tag in an HTML comment, and the mention of ruling 9 under "Done when". The coordinator has also removed the open points in REVIEW.md that this task closes.
+- The owner has accepted the edits to the documents, and the coordinator has updated `docs/reviews.json`, before the last run of `bun run verify`. REVIEW.md has had all the review rounds that the skill allows, so the coordinator asks the owner before another one.
