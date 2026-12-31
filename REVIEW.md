@@ -189,7 +189,7 @@ These points are open:
 
 - No test has either comment above yet. The next task starts with one for each, with the limit of twenty.
 - micromark is slow on a line with many list markers. Outside a fence, a line with 16,000 characters of `- ` and then a word takes about five seconds in Bun, in a comment and on a Markdown page.
-- Four tests of the first task can take longer than their limit of five seconds when the computer is busy. A longer limit needs the owner's approval.
+- In a documentation comment, `<!--` counts as the start of an HTML comment even in a code fence or in inline code. If `-->` comes later in the comment, a tag between the two does not count, and Snoot passes over the example without an error. The owner decided that `<!--` in code no longer starts a comment. A small task will make that change before M1b is published.
 - Heald is a parser library that the owner wrote. When it can split text into words, which is planned for its version 2.0, should it read the words of an opening line and the directives, such as `// =>`, of [task M1d](docs/tasks/m1a-find-fences.md)? micromark would still read the Markdown.
 
 ## Other languages

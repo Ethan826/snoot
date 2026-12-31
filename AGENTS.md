@@ -19,7 +19,7 @@ Markdown page and in a documentation comment.
 
 ```sh
 bun run setup    # install the root, lint and TSDoc packages from their lockfiles
-bun run check    # format, types, lint, recursion, TSDoc, prose, review records and this file's shared block
+bun run check    # format, types, lint, recursion, TSDoc, prose, review records, commit messages and this file's shared block
 bun run test     # unit tests, vendored files, and planted violations of the lint rules
 bun run verify   # check, then test
 ```
@@ -39,11 +39,18 @@ compared the lines of each fence with the output of micromark and reported no
 differences. The comparison ignored blank lines at the end of a fence, and two
 bugs were there.
 
-Before you rely on such a comparison, list what its random inputs vary, and
-what the script has in common with the code of Snoot. In M1b, the task that
-reads documentation comments, each random comment had one kind of line ending,
-and our script joined the lines in the same way as the code. So the comparison
-missed a bug with mixed line endings.
+Before you report or publish the result of a script, or write it in a task,
+show that the script can fail. Put a wrong result in the data that it checks,
+or a bug in a copy of the code, and see that the script finds it. We once
+published that micromark, the Markdown reader that Snoot uses, gave every
+position right in 20,000 random texts. The script compared each text with
+itself, so it could not fail.
+
+Before you rely on a script that compares Snoot with another program, list what
+its random inputs vary, and what the script has in common with the code of
+Snoot. In M1b, the task that reads documentation comments, each random comment
+had one kind of line ending, and our script joined the lines in the same way as
+the code. So the comparison missed a bug with mixed line endings.
 
 When a task sets a number for how much the code may read or compute, say where
 the number comes from. Before the first review, run a random search for inputs
@@ -111,6 +118,17 @@ run the skill on it, and then update the record. The documents
 under `awaiting` went public before they had a review. Only the owner can add
 to that list, or accept a text whose review did not end clean.
 
+For the first round of a new task document, have one agent read the task as if
+it had to build it. Give that agent the related tasks and the code, and ask for
+a separate list of contradictions and gaps. Do this before you ask the owner to
+approve the task. One such round found that the code of the first task could
+lose an example without a report. Nine other reviews had missed that.
+
+The skill limits the number of rounds. Count them for each document from its
+first draft, even if you rewrite it, and give the owner the total each time you
+ask for another. The document of the first task had about ten rounds, because we
+started a new count after each rewrite.
+
 ## Publishing
 
 - Run the checks in one command and read the results. Push, or open a pull
@@ -125,6 +143,15 @@ to that list, or accept a text whose review did not end clean.
 
 Decisions, findings and open questions go in REVIEW.md. Product decisions
 belong to the owner.
+
+Keep the questions that wait for the owner in one list in REVIEW.md. Repeat that
+whole list in your last message to the owner about a task. If the owner does not
+answer a question, it stays open.
+
+Use the retrospective skill before each `feat` or `fix` commit, even when
+nothing went wrong. Write what you found in the commit message, on a line that
+starts with `Retrospective: `. The commit hook refuses such a commit without the
+line, and `bun run check` looks for it in each commit after `origin/main`.
 
 <!-- agent-baseline:start v6 -->
 ## Agent baseline

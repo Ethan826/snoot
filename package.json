@@ -15,9 +15,10 @@
     "lint:rules": "bun tools/lint/modules.ts tools/lint/bundle/eslint.rules.js node_modules && bun tools/lint/lint.ts tools/lint/fixtures tools/lint/expected.json",
     "recursion": "sh tools/gates/recursion.sh",
     "tsdoc": "sh tools/gates/tsdoc.sh",
-    "prose": "sh tools/gates/prose.sh",
+    "prose": "node tools/gates/check-prose.ts",
+    "commits": "node tools/gates/check-commits.ts",
     "baseline": "bash .claude/skills/agent-baseline/scripts/baseline.sh check AGENTS.md",
-    "check": "bun run format:check && bun run types && bun run lint && bun run recursion && bun run tsdoc && bun run prose && bun run reviews && bun run baseline",
+    "check": "bun run format:check && bun run types && bun run lint && bun run recursion && bun run tsdoc && bun run prose && bun run reviews && bun run commits && bun run baseline",
     "test": "vitest run",
     "verify": "bun run check && bun run test",
     "reviews": "node tools/gates/check-reviews.ts"

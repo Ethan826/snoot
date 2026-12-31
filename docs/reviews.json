@@ -21,11 +21,11 @@
       "note": "Two rounds, the limit. Two weak findings are open. The owner accepted the text as it stands. On 2026-12-30, the sentence about what the repository contains was corrected twice without a review, and the owner accepted that."
     },
     "AGENTS.md": {
-      "sha256": "4abc23545ce4b48b6454fd85f62ba6cc05e2d7daf697d6b3b79441dc15504c1f",
+      "sha256": "4f013b4b8b5386e26ff9ccb8d8c742e5b832437b7bb2fae93cb31451ef141a45",
       "size": "L",
       "result": "accepted by the owner",
       "date": "2026-12-30",
-      "note": "The review covers the text outside the shared block, which comes from the skills repository. On 2026-12-30, three rules and one sentence were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands."
+      "note": "The review covers the text outside the shared block, which comes from the skills repository. On 2026-12-30, seven rules and one sentence were added. Auditors read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands."
     },
     "docs/dependency-intake.md": {
       "sha256": "57581601f727429d50697005e9a725acb46e183bfae4c3833f38ac1da3d7aa0c",
@@ -56,11 +56,11 @@
       "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that."
     },
     "REVIEW.md": {
-      "sha256": "ba5fe757c35e16fc2de397e9696ae153b69f0b40e99775f10697ffb0614b5396",
+      "sha256": "b86dc58e237de77dbec975d10e33eb6d91b84ab044ebd5783befdaa9dac7e706",
       "size": "XL",
       "result": "accepted by the owner",
       "date": "2026-12-30",
-      "note": "Three rounds, the limit, on the text before M1a2. On 2026-12-30, the sections on M1a2 and M1b were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands."
+      "note": "Three rounds, the limit, on the text before M1a2. On 2026-12-30, the sections on M1a2 and M1b were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. After that, one open point was removed and one was updated, because the owner had decided both. The owner has not read that edit."
     },
     "docs/tasks/m1a2-lost-examples.md": {
       "sha256": "37c8597841bd5802f595f6ee0b88bd8e8719db220ce56843ea6ae8fcc5c72a95",

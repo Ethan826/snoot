@@ -16,6 +16,7 @@ import { copyProject, plant, repository, temporaryFolder } from "./planted.ts"
 
 const own = "snoot/core-imports"
 const vocabulary = "no-restricted-syntax"
+const words = "fences/words"
 
 const lines = (count: number, text: (index: number) => string) =>
   Array.from({ length: count }, (_, index) => text(index)).join("\n")
@@ -63,6 +64,25 @@ const cases: Readonly<Record<string, readonly [string, ...string[]]>> = {
   "src/features/chance.ts": ["export const roll = Math.random()\n", own],
   "src/harness/effect.ts": ['export { Option } from "effect"\n', own],
   "src/runtime/word.ts": ['export const word = "no_run"\n', vocabulary],
+  "src/runtime/language.ts": ['export const word = "ts"\n', words],
+  "src/domain/long-language.ts": ['export const word = "typescript"\n', words],
+  "src/format/marker.ts": ['export const word = "import.meta.vitest"\n', words],
+  "src/runtime/template.ts": ["export const word = `ts`\n", words],
+  "src/runtime/word-key.ts": ["export const words = { ts: 1 }\n", words],
+  "src/runtime/compiler.ts": [
+    'import ts from "typescript"\n'
+      + 'export const load = () => import("typescript")\n'
+      + "export const version = ts.version\n",
+  ],
+  "src/runtime/compiler-word.ts": [
+    'import ts from "typescript"\n'
+      + 'export const both = [ts.version, "typescript"]\n',
+    words,
+  ],
+  "src/runtime/near-word.ts": [
+    '// "ts"\nexport const near = ["tsx", "TS", "a ts", "import.meta"]\n',
+  ],
+  "test/runtime/language.ts": ['export const word = "ts"\n'],
   "src/runtime/long.ts": [
     `${lines(251, (index) => `export const n${index} = 0`)}\n`,
     "max-lines",
@@ -150,6 +170,8 @@ describe("Snoot's lint configuration", () => {
 
   it("accepts the real source", () => {
     expect(reported.get("src/domain/fence-mode.ts")).toEqual([])
+    expect(reported.get("src/domain/fence-language.ts")).toEqual([])
+    expect(reported.get("src/domain/fence-marker.ts")).toEqual([])
   })
 })
 

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { buildConfig } from "./tools/lint/bundle/eslint.rules.js"
 import { coreImports } from "./tools/gates/core-imports.rule.js"
+import { fenceWords } from "./tools/gates/fence-words.rule.js"
 import { layerEdges } from "./tools/gates/layer-edges.rule.js"
 
 const layers = JSON.parse(
@@ -30,6 +31,11 @@ export default [
     files: ["src/{domain,features,format,harness}/**/*.ts"],
     plugins: { snoot: { rules: { "core-imports": coreImports } } },
     rules: { "snoot/core-imports": "error" },
+  },
+  {
+    files: ["src/**/*.ts"],
+    plugins: { fences: { rules: { words: fenceWords } } },
+    rules: { "fences/words": "error" },
   },
   {
     files: ["{src,test}/**/*.ts"],
