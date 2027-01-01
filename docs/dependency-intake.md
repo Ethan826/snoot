@@ -19,7 +19,7 @@ the list of Effect modules with the installed package. Both checks pass.
 
 ## @microsoft/tsdoc 0.17.1
 
-Ethan Kent approved this package on 2027-01-01. [M1b4](tasks/m1b4-tsdoc-tags.md) will add it.
+Ethan Kent approved this package on 2027-01-01. [M1b4](tasks/m1b4-tsdoc-tags.md) uses it.
 
 | Topic | Answer |
 | --- | --- |
