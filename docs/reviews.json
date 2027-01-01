@@ -28,11 +28,11 @@
       "note": "The review covers the text outside the shared block, which comes from the skills repository. On 2026-12-30, seven rules and one sentence were added. Auditors read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. On 2026-12-31, one rule about the test table of a task was added without a review, and the owner accepted that. Later that day, two rules about approvals and lost examples, one about costs, and a wider rule about retrospectives were added with only the linter run, and the owner accepted that. On 2027-01-01, a rule about wrong programs, a rule about existing libraries, and a few words about the new check were added with only the linter run. The owner accepted the two rules."
     },
     "docs/dependency-intake.md": {
-      "sha256": "57581601f727429d50697005e9a725acb46e183bfae4c3833f38ac1da3d7aa0c",
+      "sha256": "7912186a3bf42011edf0b6998d0033cd8c6444a0b6a7f5b7f4e96b7ed6c68c8c",
       "size": "M",
       "result": "accepted by the owner",
-      "date": "2026-12-29",
-      "note": "Two rounds, the limit. Four weak findings are open, and one name was removed on purpose. The owner accepted the text as it stands."
+      "date": "2027-01-01",
+      "note": "Two rounds, the limit. Four weak findings are open, and one name was removed on purpose. The owner accepted the text as it stands. On 2027-01-01, the section on @microsoft/tsdoc was added with only the linter run, and the owner accepted that."
     },
     "CLAUDE.md": {
       "sha256": "1edfbb0b434696820f4ff3aa2e7dea645e063c0ed8b50f4a9e4e97be06cc78a2",
@@ -49,18 +49,18 @@
       "note": "Three rounds, the limit. The last round had two strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about fences that hide an example was added without a review, and the owner accepted that."
     },
     "ARCHITECTURE.md": {
-      "sha256": "f32b85b42deb41e71c220de5e4d5e4a81c30eb4c1119c2a598356f02ebac3659",
+      "sha256": "da7c4cd56ba3bdd37acd9f6d9b52b975bc0628112b862172da7c3bd0e680d1f2",
       "size": "XL",
       "result": "accepted by the owner",
-      "date": "2026-12-30",
-      "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that."
+      "date": "2027-01-01",
+      "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that. On 2027-01-01, the sentences about TSDoc's parser were corrected with only the linter run, and the owner accepted that."
     },
     "REVIEW.md": {
-      "sha256": "2b8a2f34b6a2108560dfc02da25b882643a8c680b501f3031738e7ea7ad0a9cf",
+      "sha256": "85d731e9252852f2c5cd6e67708c6090b75d81506057df8f185fd61d3f5958f7",
       "size": "XL",
       "result": "accepted by the owner",
-      "date": "2026-12-31",
-      "note": "Three rounds, the limit, on the text before M1a2. On 2026-12-30, the sections on M1a2 and M1b were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. After that, one open point was removed and one was updated, because the owner had decided both. On 2026-12-31, the section on M1b2 was added and two open points were removed without a full review. The owner accepted the text as it stands, with the earlier edit. Later that day, the list of questions, the section on a tag after backticks and two decisions were added with only the linter run, and the owner accepted that."
+      "date": "2027-01-01",
+      "note": "Three rounds, the limit, on the text before M1a2. On 2026-12-30, the sections on M1a2 and M1b were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. After that, one open point was removed and one was updated, because the owner had decided both. On 2026-12-31, the section on M1b2 was added and two open points were removed without a full review. The owner accepted the text as it stands, with the earlier edit. Later that day, the list of questions, the section on a tag after backticks and two decisions were added with only the linter run, and the owner accepted that. On 2027-01-01, the questions and the decisions about TSDoc's parser were added with only the linter run, and the owner accepted that."
     },
     "docs/tasks/m1a2-lost-examples.md": {
       "sha256": "37c8597841bd5802f595f6ee0b88bd8e8719db220ce56843ea6ae8fcc5c72a95",
@@ -82,6 +82,13 @@
       "result": "accepted by the owner",
       "date": "2026-12-31",
       "note": "No full review of this text. One auditor read an earlier draft, with a narrower rule, as its builder. Codex then reviewed the task, and its six findings were fixed. No auditor has read those edits. The owner accepted the text as it stands, and the sentence about the owner's approval was then added. On 2026-12-31, one test row and the first sentence of the problem were corrected without a full review, and the owner accepted that."
+    },
+    "docs/tasks/m1b4-tsdoc-tags.md": {
+      "sha256": "3f826c44c2d30df6ce92f138fcf168dd88315533b0e06682443a24a1168aaba9",
+      "size": "L",
+      "result": "accepted by the owner",
+      "date": "2027-01-01",
+      "note": "No full review of this text. One auditor read an earlier draft as its builder, and its 14 findings were fixed. No auditor has read those edits. The owner accepted the draft for its review by Codex."
     }
   },
   "awaiting": {}

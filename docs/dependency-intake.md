@@ -16,3 +16,19 @@ Each package has an exact version in its `package.json`.
 The authors of the vendored lint rules checked them with effect 4.2.1. In this
 repository, `bun run lint:rules` runs the same fixtures with 4.2.2 and compares
 the list of Effect modules with the installed package. Both checks pass.
+
+## @microsoft/tsdoc 0.17.1
+
+Ethan Kent approved this package on 2027-01-01. [M1b4](tasks/m1b4-tsdoc-tags.md) will add it.
+
+| Topic | Answer |
+| --- | --- |
+| Why | Snoot has to find tags by the rules of TSDoc, and this is TSDoc's own parser. Neither the standard library nor micromark knows these rules. |
+| Alternatives considered | Our own rules, which differed from TSDoc and took three tasks. Reading the fences with this package too, which we decline, because it does not read a fence of four backticks or of tildes. |
+| Vendoring | We would vendor it only to change its code, and we change nothing. A copy would also leave us to bring in each update by hand. Ethan Kent chose the dependency on 2027-01-01. |
+| Footprint | It has no dependencies, and takes 3.0 MB in `node_modules`. It is a runtime dependency. The plan for the public reference already uses API Extractor, which reads comments with TSDoc. |
+| Fit | Only `src/format` imports it, and the owner approved its name in the list in `tools/gates/core-imports.rule.js`. We use the positions of the block tags and of the fences that TSDoc finds. |
+| Release cycle | Microsoft maintains it. Version 0.16.0 came out in November 2025, and 0.17.0 and 0.17.1 in September 2026. It is below 1.0, so an upgrade can change which tags Snoot sees. |
+| Security | It has no install scripts. It runs in process. |
+| License | MIT. |
+| Pinning | The exact version, because a change in the parser changes what Snoot checks. |

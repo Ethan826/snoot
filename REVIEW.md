@@ -5,6 +5,8 @@ This file has the decisions that Ethan Kent, the owner of Snoot, has made about 
 ## Questions for the owner
 
 - Heald is a parser library that the owner wrote. When it can split text into words, which is planned for its version 2.0, should it read the words of an opening line and the directives, such as `// =>`, of [task M1d](docs/tasks/m1a-find-fences.md)? micromark would still read the Markdown.
+- Should a check before each commit look for the skills that AGENTS.md requires?
+- May we delete the local branches `feat/m1b-read-comments` and `docs/v1-architecture`, and a backup reference?
 
 ## Decisions on 2026-12-29
 
@@ -224,6 +226,8 @@ On 2026-12-31, the owner decided that Snoot reports an error for `@example` on s
 We then looked for other text in which TSDoc finds an example and Snoot passes over it without an error. Each random comment had some of these, or none: one of 8 texts on the lines before the tag, 14 on its line before it, 8 after it on that line, 6 between that line and the fence, and 4 prefixes of the fence. In 837,312 such comments, the rule above was the only cause. The search does not cover other kinds of text.
 
 The owner also decided that Snoot keeps the error for an opening line after the marker of a quote or list on the line of the tag, as in `` @example > ```ts ``.
+
+On 2027-01-01, the owner decided that Snoot sees a tag exactly where TSDoc sees one, and that a TypeScript fence that HTML hides under an `@example` is an error. VISION.md already asked for the rules of TSDoc. We had written our own rules instead, and did not tell the owner that they conflicted with it. We had rejected TSDoc's parser because it gives no positions, which is false for tags, and because it cannot read a fence of four backticks, which matters only for fences. [M1b4](docs/tasks/m1b4-tsdoc-tags.md) describes the change. It replaces M1b3, the small task above, which we finished and did not publish. The owner also decided that Snoot reports an error if a line starts with `@example` and TSDoc does not see the tag. TSDoc misses a tag after an indented or an empty fence. A lone CR still ends a line.
 
 ## Other languages
 
