@@ -2,23 +2,13 @@
 // other than a space, a tab, and a line feed. An editor once put some into a
 // source file. A test that needs one writes it as an escape. A file that is
 // not text fails too, so the first image needs a decision about this check.
-// Files that git does not track yet are read as well, so a draft can fail here
-// and not in CI.
-import { execFileSync } from "node:child_process"
-import { existsSync, lstatSync, readFileSync } from "node:fs"
+import { lstatSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import { ownFiles } from "./files.ts"
 import { invisibleCharacters } from "./invisible.ts"
+import { repository } from "./planted.ts"
 
-const vendored = /^(\.claude\/skills|tools\/lint|tools\/tsdoc)\//
-
-const files = execFileSync(
-  "git",
-  ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-  { encoding: "utf8" },
-)
-  .split("\0")
-  .filter((path) => path !== "" && !vendored.test(path))
-  .filter((path) => existsSync(path) && lstatSync(path).isFile())
+const files = ownFiles(repository).filter((path) => lstatSync(path).isFile())
 
 const bytes = (text: string) => new TextEncoder().encode(text)
 
@@ -42,6 +32,10 @@ describe("the search for invisible characters", () => {
     ["a tag character", "\u{E0041}", "U+E0041"],
     ["a private character", "\uE000", "U+E000"],
     ["a null notehead", "\u{1D159}", "U+1D159"],
+    ["an object replacement character", "\uFFFC", "U+FFFC"],
+    ["a full blank hieroglyph", "\u{13441}", "U+13441"],
+    ["a half blank hieroglyph", "\u{13442}", "U+13442"],
+    ["a Khitan filler", "\u{16FE4}", "U+16FE4"],
   ])("finds %s", (_, character, name) => {
     expect(invisibleCharacters(bytes(`a\nb${character}c\n`))).toEqual([
       `line 2: ${name}`,

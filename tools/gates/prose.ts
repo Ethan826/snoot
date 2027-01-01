@@ -10,7 +10,9 @@
 // fixed phrases. The code inside a fence is never read, also when it is
 // Markdown, and nor is a sentence on the line that opens or closes a fence.
 // Text that the linter skips inside one paragraph, such as inline code, does
-// not show.
+// not show. By its own rules, the linter does not refuse a phrase in quotation
+// marks or in a block quote, and it skips front matter. This check does not
+// report a phrase in the title of a link.
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"

@@ -2,6 +2,10 @@
 
 This file has the decisions that Ethan Kent, the owner of Snoot, has made about the design, and the answers to each review of it. Agents working for the owner wrote the answers, and "we" means those agents. [VISION.md](VISION.md) says what authors see, and [ARCHITECTURE.md](ARCHITECTURE.md) is the plan. The reviews ran in a tool called Tarlatan, and the operation numbers below refer to its log.
 
+## Questions for the owner
+
+- Heald is a parser library that the owner wrote. When it can split text into words, which is planned for its version 2.0, should it read the words of an opening line and the directives, such as `// =>`, of [task M1d](docs/tasks/m1a-find-fences.md)? micromark would still read the Markdown.
+
 ## Decisions on 2026-12-29
 
 At the start of the day, the owner approved this scope for v1:
@@ -138,7 +142,7 @@ We also checked the code with scripts that build random pages. One script compar
 
 When we planned M1b, we saw that the code of the first task could lose an example without a report. For example, an author forgets to close a `js` fence, and the closing line of the next example closes it. [M1a2](docs/tasks/m1a2-lost-examples.md) makes Snoot refuse such fences. Codex reviewed the task in operation `mya07xdg-ks4a0u`, and had nine findings about exact boundaries and about tests that could not fail. The owner approved the rules, and decided that Snoot counts a refused fence only as a refusal. The code needed two corrections, and the last review by Codex had no findings.
 
-Snoot still refuses one kind of correct page, in which a fence shows an example cut off before its end. An author can avoid that with a longer outer fence.
+Snoot still refuses one kind of correct page, in which a fence shows an example cut off before its end. An author can avoid that with a longer outer fence. On 2026-12-31, the owner decided to keep the error in `diff` fences too, where such pages are most likely.
 
 ## Implementation of the comment task
 
@@ -185,10 +189,7 @@ The worst comment of our search:
 <199 spaces>``` @param x
 `````
 
-These points are open:
-
-- micromark is slow on a line with many list markers. Outside a fence, a line with 16,000 characters of `- ` and then a word takes about five seconds in Bun, in a comment and on a Markdown page.
-- Heald is a parser library that the owner wrote. When it can split text into words, which is planned for its version 2.0, should it read the words of an opening line and the directives, such as `// =>`, of [task M1d](docs/tasks/m1a-find-fences.md)? micromark would still read the Markdown.
+micromark is slow on a line with many list markers. Outside a fence, a line with 16,000 characters of `- ` and then a word takes about five seconds in Bun, in a comment and on a Markdown page. On 2026-12-31, the owner accepted this limit.
 
 ## A tag in an HTML comment
 
@@ -208,6 +209,21 @@ We also compared the titles of the examples with those of TSDoc 0.17.1 on 40,000
 | A fence that nobody closed | 4,054 | 6,675 | 657 |
 
 One row of the test table in the task described a test that could not fail. The tag in inline code had no space before its `@`, so it was never a tag. The implementer found this by trying a wrong program for the row, and we corrected the row.
+
+## A tag after backticks
+
+In M1b, the owner approved this rule: a tag does not count if its line starts with three or more backticks and a backtick follows the tag. We had said that TSDoc finds no tag there, and showed only the line with four backticks. A second reader of our work found that we had left out the result for three. These are the results for `` @example `x` `` after different numbers of backticks, with a `ts` fence on the next line:
+
+| Backticks before the tag | Snoot | TSDoc 0.17.1 |
+| --- | --- | --- |
+| 3, 5, 6 and 9 | Passes over the fence without an error | Finds the example |
+| 4 and 7 | Passes over the fence without an error | Finds no example |
+
+On 2026-12-31, the owner decided that Snoot reports an error for `@example` on such a line outside a fence. A small task will make that change. Until then, Snoot skips the example. We searched 118,506 source files on one computer, and found no such line.
+
+We then looked for other text in which TSDoc finds an example and Snoot passes over it without an error. Each random comment had some of these, or none: one of 8 texts on the lines before the tag, 14 on its line before it, 8 after it on that line, 6 between that line and the fence, and 4 prefixes of the fence. In 837,312 such comments, the rule above was the only cause. The search does not cover other kinds of text.
+
+The owner also decided that Snoot keeps the error for an opening line after the marker of a quote or list on the line of the tag, as in `` @example > ```ts ``.
 
 ## Other languages
 

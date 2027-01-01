@@ -8,9 +8,10 @@
 // typescript package.
 //
 // Blind spots: a word inside a longer string or a regular expression, a word
-// built at run time, a property read with a dot, and everything outside src.
-// It also reports a string that has another meaning, such as the file
-// extension "ts".
+// built at run time, a property read with a dot, a key that takes its name from
+// a variable, as in `{ ts }`, and everything outside src. It also reports a
+// string that has another meaning, such as the file extension "ts", or the
+// name of the package in `import.meta.resolve("typescript")`.
 
 const words = [
   {
@@ -31,6 +32,9 @@ const modulePaths = new Set([
   "ExportNamedDeclaration",
   "ExportAllDeclaration",
   "ImportExpression",
+  "TSImportType",
+  "TSExternalModuleReference",
+  "TSModuleDeclaration",
 ])
 
 /** Reports a protected word that is a whole string or a key. */
@@ -58,6 +62,7 @@ export const fenceWords = {
     const checkName = (key, isComputed) => {
       if (!isComputed && key.type === "Identifier") check(key, key.name)
     }
+    const checkKey = (node) => checkName(node.key, node.computed)
     return {
       Literal(node) {
         if (!isPath(node)) check(node, node.value)
@@ -66,7 +71,14 @@ export const fenceWords = {
         if (!node.shorthand) checkName(node.key, node.computed)
       },
       TSEnumMember: (node) => checkName(node.id, node.computed),
-      TSPropertySignature: (node) => checkName(node.key, node.computed),
+      TSPropertySignature: checkKey,
+      TSMethodSignature: checkKey,
+      PropertyDefinition: checkKey,
+      AccessorProperty: checkKey,
+      MethodDefinition: checkKey,
+      TSAbstractPropertyDefinition: checkKey,
+      TSAbstractAccessorProperty: checkKey,
+      TSAbstractMethodDefinition: checkKey,
       TemplateLiteral(node) {
         if (node.expressions.length === 0) {
           check(node, node.quasis[0].value.cooked)

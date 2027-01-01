@@ -56,6 +56,16 @@ Snoot. In M1b, the task that reads documentation comments, each random comment
 had one kind of line ending, and our script joined the lines in the same way as
 the code. So the comparison missed a bug with mixed line endings.
 
+When you ask the owner to approve a rule, show every result of the experiment
+behind it. In M1b, the owner approved a rule for tags after backticks. We said
+that TSDoc finds no tag there, and left out our own result for three backticks,
+where TSDoc finds one.
+
+In each task that reads examples, list every kind of text in which TSDoc finds
+an example and Snoot passes over it without an error. The owner accepts or
+refuses each one. In M1b, we counted such differences under a ruling and did not
+look at them. The owner found the loss with an unrelated question.
+
 When a task sets a number for how much the code may read or compute, say where
 the number comes from. Before the first review, run a random search for inputs
 that break the limit. In M1b, the reviews found the slow comments one at a
@@ -148,14 +158,21 @@ started a new count after each rewrite.
 Decisions, findings and open questions go in REVIEW.md. Product decisions
 belong to the owner.
 
-Keep the questions that wait for the owner in one list in REVIEW.md. Repeat that
-whole list in your last message to the owner about a task. If the owner does not
-answer a question, it stays open.
+Keep the questions that wait for the owner in one list, under "Questions for the
+owner" in REVIEW.md. Add each question when you ask it. Repeat that whole list
+in your last message to the owner about a task. If the owner does not answer a
+question, it stays open.
 
-Use the retrospective skill before each `feat` or `fix` commit, even when
-nothing went wrong. Write what you found in the commit message, on a line that
-starts with `Retrospective: `. The commit hook refuses such a commit without the
-line, and `bun run check` looks for it in each commit after `origin/main`.
+After each launch that costs money, give the owner the total for the task beside
+the estimate. If the total passes the estimate, stop and ask. M1b cost $51.30 in
+Claude launches, and the highest estimate was $26.86. The owner approved another
+round without hearing that.
+
+Use the retrospective skill before each `feat` or `fix` commit, and before each
+commit that changes `src`, `test` or `tools`, even when nothing went wrong.
+Write what you found in the commit message, on a line that starts with
+`Retrospective: `. The commit hook refuses such a commit without the line, and
+`bun run check` looks for it in each commit after `origin/main`.
 
 <!-- agent-baseline:start v6 -->
 ## Agent baseline

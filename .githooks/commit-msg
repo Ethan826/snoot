@@ -1,3 +1,4 @@
 #!/bin/sh
-# Refuses a feat or fix commit that does not say what its retrospective found.
+# Refuses a commit of a feature, a fix or code that does not say what its
+# retrospective found.
 exec node tools/gates/check-commits.ts "$1"

@@ -79,6 +79,52 @@ const cases: Readonly<Record<string, readonly [string, ...string[]]>> = {
       + 'export const both = [ts.version, "typescript"]\n',
     words,
   ],
+  "src/runtime/word-enum.ts": ["export enum Word {\n  ts = 1,\n}\n", words],
+  "src/runtime/word-field.ts": [
+    "export interface Words {\n  readonly ts: 1\n}\n",
+    words,
+  ],
+  "src/runtime/word-signature.ts": [
+    "export interface Words {\n  ts(): void\n}\n",
+    words,
+  ],
+  "src/runtime/word-property.ts": ["export class A {\n  ts = 1\n}\n", words],
+  "src/runtime/word-accessor.ts": [
+    "export class A {\n  accessor ts = 1\n}\n",
+    words,
+  ],
+  "src/runtime/word-abstract.ts": [
+    "export abstract class A {\n  abstract ts: number\n}\n",
+    words,
+  ],
+  "src/runtime/word-abstract-method.ts": [
+    "export abstract class A {\n  abstract ts(): number\n}\n",
+    words,
+  ],
+  "src/runtime/word-abstract-accessor.ts": [
+    "export abstract class A {\n  abstract accessor ts: number\n}\n",
+    words,
+  ],
+  "src/runtime/compiler-require.ts": [
+    'import ts = require("typescript")\nexport const { version } = ts\n',
+    "@typescript-eslint/no-require-imports",
+  ],
+  "src/runtime/word-method.ts": [
+    "export class A {\n  ts() {\n    return this\n  }\n}\n",
+    words,
+  ],
+  "src/runtime/word-computed.ts": [
+    'const ts = "other"\nexport const words = { [ts]: 1 }\n',
+  ],
+  "src/runtime/compiler-type.ts": [
+    'export type Node = import("typescript").Node\n',
+  ],
+  "src/runtime/compiler-export.ts": [
+    'export * from "typescript"\nexport { version } from "typescript"\n',
+  ],
+  "src/runtime/compiler-module.ts": [
+    'declare module "typescript" {\n  export const added: 1\n}\nexport {}\n',
+  ],
   "src/runtime/near-word.ts": [
     '// "ts"\nexport const near = ["tsx", "TS", "a ts", "import.meta"]\n',
   ],

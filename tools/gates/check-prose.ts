@@ -1,29 +1,10 @@
 // Runs the prose linter over every Markdown page that belongs to Snoot, in
-// the current folder. Vendored copies are left out, because their own
-// repository checks them. It also reads pages that git does not track yet, so
-// a draft can fail here and not in CI.
-import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+// the current folder.
+import { readFileSync } from "node:fs"
+import { ownFiles } from "./files.ts"
 import { lintPage } from "./prose.ts"
 
-const pages = execFileSync(
-  "git",
-  [
-    "ls-files",
-    "-z",
-    "--cached",
-    "--others",
-    "--exclude-standard",
-    "--",
-    "*.md",
-    ":!.claude/skills/**",
-    ":!tools/lint/**",
-    ":!tools/tsdoc/**",
-  ],
-  { encoding: "utf8" },
-)
-  .split("\0")
-  .filter((path) => path !== "" && existsSync(path))
+const pages = ownFiles(process.cwd()).filter((path) => path.endsWith(".md"))
 
 const problems = pages.flatMap((path) => {
   const { output, problems: found } = lintPage(path, readFileSync(path, "utf8"))

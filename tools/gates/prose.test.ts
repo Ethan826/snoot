@@ -86,6 +86,7 @@ describe("the check of one page", () => {
 
   it.each([
     ["at the end of the page", page(good, "```", "x")],
+    ["after a closed one", page("```", "x", "```", good, "```", "y")],
     ["at the end of a quote", page("> ````md", "> x", "", good)],
   ])("refuses a fence that nobody closed %s", (_, text) => {
     expect(lintPage("open.md", text).problems).toEqual([
@@ -113,6 +114,26 @@ describe("the check of one page", () => {
     )
     expect(lintPage("a.md", page("one", "", "two"), command).problems).toEqual([
       "the linter missed 2 of 3 planted sentences",
+    ])
+  })
+
+  it.each([
+    ["misses one sentence", 2, "BLOCK"],
+    ["only notes the sentences", 9, "note "],
+  ])("refuses a page if the linter %s", (_, last, state) => {
+    const command = join(temporary.root, "partial.py")
+    writeFileSync(
+      command,
+      [
+        "import sys",
+        "lines = open(sys.argv[1]).read().split('\\n')",
+        "bad = [n for n, t in enumerate(lines, 1) if 'testament' in t]",
+        `for n in bad[:${last}]: print(f'{sys.argv[1]}:{n}:1 ${state} x')`,
+      ].join("\n"),
+    )
+    const missed = state === "BLOCK" ? 1 : 3
+    expect(lintPage("a.md", page("one", "", "two"), command).problems).toEqual([
+      `the linter missed ${missed} of 3 planted sentences`,
     ])
   })
 

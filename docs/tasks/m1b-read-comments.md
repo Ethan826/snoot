@@ -95,10 +95,10 @@ When the opening line is on the line of the tag, the line that the author meant 
 
 We added these rulings while Claude wrote the code:
 
-10. Owner, 2026-12-30: a tag does not count if its line starts with three or more backticks, no other backtick comes between them and the tag, and a backtick follows the tag. TSDoc finds a tag there after six backticks, and none after four. Without this rule, Snoot reads the comment again for each such line.
+10. Owner, 2026-12-30: a tag does not count if its line starts with three or more backticks, no other backtick comes between them and the tag, and a backtick follows the tag. TSDoc finds a tag there after some numbers of backticks, such as three, and not after others. [REVIEW.md](../../REVIEW.md#a-tag-after-backticks) has the results. On 2026-12-31, the owner decided that a later task reports an error for `@example` on such a line outside a fence. Without this rule, Snoot reads the comment again for each such line.
 11. Owner, 2026-12-30: `readFences` may read twenty times the length of the comment. The limit was ten. The tests keep ten for the comments that they have.
 12. Coordinator, 2026-12-30: no tag counts after an unclosed fence in the same part, even if a later fence is closed.
-13. Coordinator, 2026-12-30: the opening line on the line of the tag can have the markers of quotes and lists before its backticks or tildes, as in `` @example > ```ts ``. Snoot refuses it, and does not take it as a title.
+13. Owner, 2026-12-31, and first the coordinator: the opening line on the line of the tag can have the markers of quotes and lists before its backticks or tildes, as in `` @example > ```ts ``. Snoot refuses it, and does not take it as a title.
 
 ## Tests
 
