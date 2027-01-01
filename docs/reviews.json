@@ -21,11 +21,11 @@
       "note": "Two rounds, the limit. Two weak findings are open. The owner accepted the text as it stands. On 2026-12-30, the sentence about what the repository contains was corrected twice without a review, and the owner accepted that."
     },
     "AGENTS.md": {
-      "sha256": "43ef7fa93cf3d88428b9da3c977aaf57c42a689a19c9c0be2df00c6449a20a2c",
+      "sha256": "f8e4fbe48c880e746a97d22a5b5d75f987491152416c132c07df46f04f169f18",
       "size": "L",
       "result": "accepted by the owner",
-      "date": "2026-12-31",
-      "note": "The review covers the text outside the shared block, which comes from the skills repository. On 2026-12-30, seven rules and one sentence were added. Auditors read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. On 2026-12-31, one rule about the test table of a task was added without a review, and the owner accepted that. Later that day, two rules about approvals and lost examples, one about costs, and a wider rule about retrospectives were added with only the linter run, and the owner accepted that."
+      "date": "2027-01-01",
+      "note": "The review covers the text outside the shared block, which comes from the skills repository. On 2026-12-30, seven rules and one sentence were added. Auditors read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. On 2026-12-31, one rule about the test table of a task was added without a review, and the owner accepted that. Later that day, two rules about approvals and lost examples, one about costs, and a wider rule about retrospectives were added with only the linter run, and the owner accepted that. On 2027-01-01, a rule about wrong programs, a rule about existing libraries, and a few words about the new check were added with only the linter run. The owner accepted the two rules."
     },
     "docs/dependency-intake.md": {
       "sha256": "57581601f727429d50697005e9a725acb46e183bfae4c3833f38ac1da3d7aa0c",

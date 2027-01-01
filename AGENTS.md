@@ -19,7 +19,7 @@ Markdown page and in a documentation comment.
 
 ```sh
 bun run setup    # install the root, lint and TSDoc packages from their lockfiles
-bun run check    # format, types, lint, recursion, TSDoc, prose, review records, commit messages and this file's shared block
+bun run check    # format, types, lint, recursion, TSDoc, prose, review records, the libraries of each task, commit messages and this file's shared block
 bun run test     # unit tests, vendored files, and planted violations of the lint rules
 bun run verify   # check, then test
 ```
@@ -49,6 +49,9 @@ itself, so it could not fail.
 Before you ask the owner to approve a task, run each row of its test table
 against the wrong program in that row, in a copy of the code. In M1b2, one row
 described a test that could not fail, and only the implementer noticed.
+
+When you run a test row against its wrong program, change the rule or the code in
+the copy, and never the expected result.
 
 Before you rely on a script that compares Snoot with another program, list what
 its random inputs vary, and what the script has in common with the code of
@@ -117,6 +120,26 @@ rewrite the manifests. All three
 folders use the same release.
 
 ## Dependencies
+
+Before Snoot does a job that an existing library does, ask the owner in a direct
+question. Name the library, and give the choices: depend on it, vendor it, or
+write our own. Show a test of each reason, one job at a time. A sentence in a
+document does not count as asking. If we use a library to check our own code for
+the same job, the question is due at once. We once rejected TSDoc's parser in one
+sentence of ARCHITECTURE.md, with a reason that was false, and three tasks then
+wrote and repaired our own rules for tags.
+
+Each task has a section "Libraries considered", with a list entry for each job.
+`bun run libraries` checks the form of each entry, such as this one:
+
+```text
+- Depend on `name`: the reason. Owner, 2027-01-01: "Yes."
+```
+
+An entry can also start with "Vendor", "Write our own, not", or "Found no
+library for". In a draft, it can end with "Not decided." The check cannot find a
+library that the list leaves out, so the agent that reads a task as its builder
+has to look for one.
 
 Pin exact versions and commit the lockfiles. Ask the owner before you add a
 package, and record it in [docs/dependency-intake.md](docs/dependency-intake.md).

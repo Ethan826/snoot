@@ -16,9 +16,10 @@
     "recursion": "sh tools/gates/recursion.sh",
     "tsdoc": "sh tools/gates/tsdoc.sh",
     "prose": "node tools/gates/check-prose.ts",
+    "libraries": "node tools/gates/check-libraries.ts",
     "commits": "node tools/gates/check-commits.ts",
     "baseline": "bash .claude/skills/agent-baseline/scripts/baseline.sh check AGENTS.md",
-    "check": "bun run format:check && bun run types && bun run lint && bun run recursion && bun run tsdoc && bun run prose && bun run reviews && bun run commits && bun run baseline",
+    "check": "bun run format:check && bun run types && bun run lint && bun run recursion && bun run tsdoc && bun run prose && bun run reviews && bun run libraries && bun run commits && bun run baseline",
     "test": "vitest run",
     "verify": "bun run check && bun run test",
     "reviews": "node tools/gates/check-reviews.ts"
