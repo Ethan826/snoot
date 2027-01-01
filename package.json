@@ -25,6 +25,7 @@
     "reviews": "node tools/gates/check-reviews.ts"
   },
   "dependencies": {
+    "@microsoft/tsdoc": "0.17.1",
     "effect": "4.2.2",
     "micromark": "4.0.3"
   },

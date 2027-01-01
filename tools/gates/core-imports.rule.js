@@ -51,8 +51,11 @@ const capabilityTypes = new Set(["Effect", "Scope"])
  *
  * micromark (2026-12-29) reads Markdown. It runs in process, reads no files,
  * and gives the position of every part of a fence.
+ *
+ * @microsoft/tsdoc (2027-01-01) finds the tags and the fences of a comment, by
+ * the rules of TSDoc. It runs in process, and gives the position of each.
  */
-const formatPackages = new Set(["micromark"])
+const formatPackages = new Set(["micromark", "@microsoft/tsdoc"])
 
 const layerOf = (filename) =>
   /[\\/]src[\\/](domain|features|format|harness)[\\/]/.exec(filename)?.[1]
