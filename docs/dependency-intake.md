@@ -24,7 +24,7 @@ Ethan Kent approved this package on 2027-01-01. [M1b4](tasks/m1b4-tsdoc-tags.md)
 | Topic | Answer |
 | --- | --- |
 | Why | Snoot has to find tags by the rules of TSDoc, and this is TSDoc's own parser. Neither the standard library nor micromark knows these rules. |
-| Alternatives considered | Our own rules, which differed from TSDoc and took three tasks. Reading the fences with this package too, which we decline, because it does not read a fence of four backticks or of tildes. |
+| Alternatives considered | Our own rules, which differed from TSDoc and took three tasks. Reading every fence with this package, which we decline, because it does not find a fence of four backticks or of tildes. micromark reads those. |
 | Vendoring | We would vendor it only to change its code, and we change nothing. A copy would also leave us to bring in each update by hand. Ethan Kent chose the dependency on 2027-01-01. |
 | Footprint | It has no dependencies, and takes 3.0 MB in `node_modules`. It is a runtime dependency. The plan for the public reference already uses API Extractor, which reads comments with TSDoc. |
 | Fit | Only `src/format` imports it, and the owner approved its name in the list in `tools/gates/core-imports.rule.js`. We use the positions of the block tags and of the fences that TSDoc finds. |

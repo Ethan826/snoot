@@ -50,6 +50,10 @@ Before you ask the owner to approve a task, run each row of its test table
 against the wrong program in that row, in a copy of the code. In M1b2, one row
 described a test that could not fail, and only the implementer noticed.
 
+For every question about how Snoot reads a documentation comment, ask first what
+TSDoc does, and run it to find out. Only then ask what is the most correct thing,
+such as for a fence of tildes, which TSDoc does not read.
+
 When you run a test row against its wrong program, change the rule or the code in
 the copy, and never the expected result.
 
