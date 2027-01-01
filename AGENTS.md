@@ -24,7 +24,24 @@ bun run test     # unit tests, vendored files, and planted violations of the lin
 bun run verify   # check, then test
 ```
 
-Before a commit, `bun run verify` must pass.
+Except for `bun run setup`, none of these commands runs on the owner's Mac. About seven agents share it, and it has run out of memory under
+the load. This rule is for the coordinator, for the agents that Tarlatan
+launches, and for every subagent. It also covers planted bugs, random
+comparisons, searches, and timings.
+
+Push a branch named `ci/**` instead, and read the run on GitHub. The owner
+allows that push without a question each time. The branch is public, so read
+what it holds first. The owner's OK does not cover a push to `main`, a push that
+overwrites a branch, or a pull request. A commit goes to `main` only after the
+full check ended with `success` on GitHub for that same commit.
+
+On the Mac, an agent may edit, use git, run Prettier, and run the prose linter
+on a file that it changed. A script that needs files of this Mac, such as the
+source files of installed packages, may run here, one at a time. A small test run
+is no exception.
+
+For planted bugs, comparisons, and timings, add a temporary workflow on a
+throwaway `ci/**` branch. Use at most six jobs at once.
 
 When a rule comes from a table, generate its tests from the whole table. We once
 tested a few chosen cases of the layer table, and missed three gaps.
