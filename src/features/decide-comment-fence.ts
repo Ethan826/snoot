@@ -1,6 +1,7 @@
 import { Array as Arr, identity, Match, Option, Schema } from "effect"
 import type { CommentFence, CommentReading } from "../domain/comment-reading.ts"
 import type { Decision, Problem } from "../domain/decision.ts"
+import { ProblemKind } from "../domain/decision.ts"
 import type { FailedOpening, Fence, PageText } from "../domain/fence.ts"
 import { FenceLanguage } from "../domain/fence-language.ts"
 import { closingProblems } from "./closing-problems.ts"
@@ -30,13 +31,25 @@ const isSelectedLanguage = Schema.is(FenceLanguage)
  *
  * An opening line on the line of `@example` is refused with `NotOpened`, and
  * has no title, since the text after the tag is that line and not a title.
+ *
+ * A line that starts with `@example` where TSDoc sees no tag is refused with
+ * `TagNotSeen`, and has no title, since the example it starts is lost.
  */
 export const decideCommentFence = (reading: CommentReading): Decision =>
   Match.valueTags(reading, {
     OpeningOnTagLine: ({ offset }) =>
       decideFence({ _tag: "FailedOpening", offset }),
     CommentFence: decideInBlock,
+    TagNotSeen: refuseUnseen,
   })
+
+/** Refuses an `@example` that TSDoc does not see, with no title. */
+const refuseUnseen = ({ offset }: { readonly offset: number }): Decision => ({
+  _tag: "Refused",
+  offset,
+  problems: [{ kind: ProblemKind.enums.TagNotSeen, offset }],
+  title: Option.none(),
+})
 
 const decideInBlock = ({ reading, block }: CommentFence): Decision => {
   const inExample = ({ title }: { readonly title: Option.Option<string> }) =>

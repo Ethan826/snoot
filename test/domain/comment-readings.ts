@@ -25,6 +25,12 @@ export const onTagLine = (offset: number): CommentReading => ({
   offset,
 })
 
+/** A line that starts with `@example`, where TSDoc sees no tag, at its `@`. */
+export const tagNotSeen = (offset: number): CommentReading => ({
+  _tag: "TagNotSeen",
+  offset,
+})
+
 /** The offset in the file where each comment of the tests starts. */
 export const commentStart = 100
 

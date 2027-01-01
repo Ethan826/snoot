@@ -7,7 +7,7 @@ import {
   inExample,
   outside,
 } from "../domain/comment-readings.ts"
-import { failed, fence, line, word } from "../domain/readings.ts"
+import { fence, line, word } from "../domain/readings.ts"
 
 /** Reads a comment that starts at offset 100 of its file. */
 const read = (lines: ReadonlyArray<string>) =>
@@ -107,9 +107,9 @@ describe("readComment, a tag after <!--", () => {
   })
 
   // A tag needs a space before its @, so the inline code has spaces inside
-  // its backticks. The first part ends at @example T, so the HTML comment in
-  // it has no end, and its fence is refused. If the tag in inline code
-  // counted, the fence would be in an example.
+  // its backticks. TSDoc finds the fence in the HTML comment, and Snoot reads
+  // it as TSDoc does. If the tag in inline code counted, the fence would be
+  // in an example.
   it("finds no tag in inline code after <!--", () => {
     const lines = [
       "/**", // 0
@@ -121,7 +121,7 @@ describe("readComment, a tag after <!--", () => {
       ...exampleT, // 52, and the fence at 66
     ]
     expect(read(lines)).toEqual(
-      Option.some([outside(failed(134)), inExample(tsFence(169), "T")]),
+      Option.some([outside(tsFence(134, "b")), inExample(tsFence(169), "T")]),
     )
   })
 
@@ -145,6 +145,8 @@ describe("readComment, a tag after <!--", () => {
     )
   })
 
+  // TSDoc finds the fence in the HTML comment, so Snoot reads it as a closed
+  // fence outside an example.
   it("reports no fence in an HTML comment with no tag", () => {
     const lines = [
       "/**", // 0
@@ -155,11 +157,11 @@ describe("readComment, a tag after <!--", () => {
       " * -->", // 33
       " */",
     ]
-    expect(read(lines)).toEqual(Option.some([]))
+    expect(read(lines)).toEqual(Option.some([outside(tsFence(115))]))
   })
 
-  // The part ends at the tag, so the HTML comment in it has no end, and the
-  // fence is refused.
+  // TSDoc finds the fence in the HTML comment before the tag, so Snoot reads
+  // it as a closed fence outside an example.
   it("refuses a fence in an HTML comment that a tag ends", () => {
     const lines = [
       "/**", // 0
@@ -171,6 +173,6 @@ describe("readComment, a tag after <!--", () => {
       " * -->", // 45
       " */",
     ]
-    expect(read(lines)).toEqual(Option.some([outside(failed(115))]))
+    expect(read(lines)).toEqual(Option.some([outside(tsFence(115))]))
   })
 })

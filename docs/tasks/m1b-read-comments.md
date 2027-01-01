@@ -4,6 +4,18 @@ Ethan Kent, the owner of Snoot, approved this task for implementation on 2026-12
 
 The owner decides what Snoot does. The coordinator runs Tarlatan, the tool that starts each agent. The implementer writes the code.
 
+## What M1b4 replaced
+
+On 2027-01-01, [M1b4](m1b4-tsdoc-tags.md) replaced some of the rules on this page. Snoot now reads a comment as TSDoc does. Follow M1b4 for these parts:
+
+- where a tag counts, and where a part of the comment starts and ends
+- which fences Snoot finds, and how it reads a fence that TSDoc finds
+- rulings 7, 10, and 12, and the limit in ruling 11
+- what happens if TSDoc's parser throws
+- the results of the tests that M1b4 lists
+
+The rules for lines, titles, and decisions on this page still hold, with one more error, `TagNotSeen`.
+
 ## Where this fits
 
 [M1a](m1a-find-fences.md) lists the tasks of milestone 1, and its code finds the fences of a Markdown page. [M1a2](m1a2-lost-examples.md) corrects that code, and comes before this task. The code of this task finds the fences of one documentation comment. In M1e, we will write the code that finds the comments in a TypeScript file and calls `readComment`.
@@ -35,7 +47,7 @@ These parts of the result have a use. In M1g, the report shows the offset and th
 A line ends at LF, CRLF, or a lone CR, as in M1a. Remove the parts of the comment that are not Markdown, by the rules of TSDoc:
 
 - Leave out `/**`, and one space after it. Leave out `*/`.
-- On each later line, leave out the spaces and tabs at the start, then one `*`, and then one space. If the line has no `*`, keep the whole line. In a comment without stars, the `*` of a Markdown list is then lost, as in TSDoc.
+- On each later line, leave out the whitespace at the start, then one `*`, and then one space. Whitespace is every character that `\s` matches in JavaScript, such as a nonbreaking space. If the line has no `*`, keep the whole line. In a comment without stars, the `*` of a Markdown list is then lost, as in TSDoc.
 
 Every offset in the result is a position in the file. An offset that `readFences` returns is a position in the text without those parts, so convert it.
 

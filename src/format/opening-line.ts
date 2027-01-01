@@ -1,7 +1,7 @@
 import { Array as Arr, Iterable, Option, pipe, String } from "effect"
 import type { Offset, PageText } from "../domain/fence.ts"
 
-/** A run of spaces and tabs between two words, from `start` up to `end`. */
+/** A run of whitespace between two words, from `start` up to `end`. */
 interface Blanks {
   readonly start: number
   readonly end: number
@@ -10,21 +10,24 @@ interface Blanks {
 const quote = '"'
 
 /**
- * A quoted part, from a double quote to the next one, or a run of spaces and
- * tabs. Read from the start of the text, a run that this finds lies outside
- * every quoted part, so it splits two words. A double quote with no other
- * after it starts no quoted part, and stays an ordinary character of its
- * word. No part of the pattern repeats a group, so the depth of the search
- * does not grow with the length of the line.
+ * A quoted part, from a double quote to the next one, or a run of whitespace:
+ * the class `\s` of JavaScript, which has the space, the tab, and other
+ * characters such as the nonbreaking space (U+00A0). The text is one line, so
+ * it has no line ending. Read from the start of the text, a run that this
+ * finds lies outside every quoted part, so it splits two words. A double
+ * quote with no other after it starts no quoted part, and stays an ordinary
+ * character of its word. No part of the pattern repeats a group, so the depth
+ * of the search does not grow with the length of the line.
  */
-const quotedOrBlanks = /"[^"]*"|[ \t]+/g
+const quotedOrBlanks = /"[^"]*"|\s+/g
 
 /**
  * Splits the text after the backticks or tildes into words, each with its
  * offset in the page. `start` is the offset of the first character of the
- * text. Spaces and tabs split words, except inside a quoted part, which runs
- * from a double quote to the next one. The text is read as the page has it:
- * no Markdown escape or character reference is applied.
+ * text. Whitespace, such as a space, a tab or a nonbreaking space, splits
+ * words, except inside a quoted part, which runs from a double quote to the
+ * next one. The text is read as the page has it: no Markdown escape or
+ * character reference is applied.
  */
 export const splitWords = (
   text: string,
@@ -53,7 +56,7 @@ export const splitWords = (
 }
 
 /**
- * The run of spaces and tabs that a match found, or nothing for a quoted
+ * The run of whitespace that a match found, or nothing for a quoted
  * part. `matchAll` gives every match an index.
  */
 const blanksOf = (found: RegExpMatchArray): Option.Option<Blanks> => {

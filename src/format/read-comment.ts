@@ -1,36 +1,39 @@
-import { Array as Arr, Number, Option, String } from "effect"
-import type { CommentBlock, CommentReading } from "../domain/comment-reading.ts"
-import type { FenceReading, Offset } from "../domain/fence.ts"
-import type { Part } from "./comment-parts.ts"
-import { splitParts } from "./comment-parts.ts"
-import type { Tag } from "./comment-tags.ts"
-import { findTags } from "./comment-tags.ts"
+import { Array as Arr, Match, Option, Order } from "effect"
+import type { CommentReading } from "../domain/comment-reading.ts"
+import type { Fence, FenceReading, Offset } from "../domain/fence.ts"
+import type { MarkdownTag, TagBlock } from "./comment-blocks.ts"
+import { blockAt, positionOf, tagBlocks, unseenTags } from "./comment-blocks.ts"
+import { withHidden } from "./comment-hidden.ts"
+import {
+  contentRanges,
+  fencesOf,
+  outerFences,
+  readPieces,
+} from "./comment-pieces.ts"
 import type { CommentText } from "./comment-text.ts"
 import {
   bodyStart,
   commentBody,
   commentText,
   fileOffset,
+  lineOf,
+  markdownOffset,
+  nextLineStart,
 } from "./comment-text.ts"
-import type { FenceLine } from "./fence-line.ts"
-import { readOpening } from "./fence-line.ts"
+import { readFences } from "./markdown-fences.ts"
 import { moveReading } from "./move-reading.ts"
+import type { Ranges } from "./sorted-positions.ts"
+import type { TsdocSpan } from "./tsdoc-fence.ts"
+import { readTsdocFence } from "./tsdoc-fence.ts"
+import type { TsdocFence, TsdocMarks, TsdocTag } from "./tsdoc-marks.ts"
+import { readTsdocMarks } from "./tsdoc-marks.ts"
 
-/** The text after an `@example` tag on its line, and where it starts. */
-interface TagRest {
-  readonly from: number
-  readonly text: string
+/** What TSDoc found, with positions in the Markdown of the comment. */
+interface Found {
+  readonly tags: ReadonlyArray<MarkdownTag>
+  readonly starts: ReadonlyArray<number>
+  readonly spans: ReadonlyArray<TsdocSpan>
 }
-
-/** The first character of a title: neither a space nor a tab. */
-const titleStart = /[^ \t]/
-
-/**
- * The last character of a title. Only the last character that is neither a
- * space nor a tab has nothing but spaces and tabs after it. The lookahead
- * scans each run of spaces and tabs once, from the character before it.
- */
-const titleEnd = /[^ \t](?=[ \t]*$)/
 
 /**
  * Finds the code fences and the failed openings of one documentation
@@ -40,92 +43,137 @@ const titleEnd = /[^ \t](?=[ \t]*$)/
  * Every offset in the result is a position in the file. The result is
  * `Option.none()` if the text is not one whole documentation comment.
  *
- * The comment loses `/**`, `*\/`, and the stars at the starts of its lines,
- * as `commentText` in `comment-text.ts` says. Its block tags split it into
- * parts, each read as a Markdown page of its own, so that a list or an HTML
- * block before a tag does not change how the fences after it are read.
- * `splitParts` in `comment-parts.ts` says which tags count. A reading in a
- * part of `@example` is in that example, whose title is the rest of the
- * tag's line, up to a later tag on the line, without spaces and tabs around
- * it. If the rest of the line starts with an opening line of a TypeScript
- * fence, the example has no title, and the result has that line.
+ * TSDoc's parser finds the block tags and the fences of backticks; see
+ * `readTsdocMarks`. Each fence of TSDoc is a closed fence; see
+ * `readTsdocFence`. micromark reads the rest of the Markdown, in pieces that
+ * start at the tags that start a line, so that a list or an HTML block
+ * before such a tag does not change how the fences after it are read; see
+ * `readPieces`. A fence or a failed opening belongs to the block of the last
+ * tag before it, which is an example if that tag is `@example`. A line that
+ * starts with `@example` where TSDoc sees no tag is in the result too; see
+ * `unseenTags`.
+ *
+ * If TSDoc's parser throws, the error is not caught, because a caught error
+ * could hide an example.
  */
 export const readComment = (
   text: string,
   offset: Offset,
-): Option.Option<ReadonlyArray<CommentReading>> =>
-  Option.map(commentBody(text), (body) => readBody(body, offset + bodyStart))
-
-const readBody = (
-  body: string,
-  bodyOffset: Offset,
-): ReadonlyArray<CommentReading> => {
-  const comment = commentText(body, bodyOffset)
-  const parts = splitParts(comment.text, findTags(comment))
-  return Arr.flatMap(parts, (part) => readingsOf(comment, part))
+): Option.Option<ReadonlyArray<CommentReading>> => {
+  const readBody = (body: string) => {
+    const comment = commentText(body, offset + bodyStart)
+    const found = inMarkdown(comment, offset, readTsdocMarks(text))
+    const inFile = (reading: CommentReading) => toFile(comment, reading)
+    return Arr.map(readAll(comment, found), inFile)
+  }
+  return Option.map(commentBody(text), readBody)
 }
 
-/** The readings of one part, after an opening line on its tag's line. */
-const readingsOf = (
+/** The positions of what TSDoc found, in the Markdown of the comment. */
+const inMarkdown = (
   comment: CommentText,
-  part: Part,
-): ReadonlyArray<CommentReading> => {
-  const toFile = (position: number) => fileOffset(comment, position)
-  const rest = restOfTagLine(comment, part)
-  const opening = Option.flatMap(rest, openingOnTagLine)
-  const block = blockOf(rest, Option.isSome(opening))
-  const onTagLine = (at: number): CommentReading => ({
-    _tag: "OpeningOnTagLine",
-    offset: toFile(at),
+  offset: Offset,
+  marks: TsdocMarks,
+): Found => {
+  const toMarkdown = (position: number) =>
+    markdownOffset(comment, offset + position)
+  const spanOf = (fence: TsdocFence): TsdocSpan => {
+    const end = toMarkdown(fence.end)
+    return {
+      opening: toMarkdown(fence.opening),
+      end,
+      closingLine: lineOf(comment, toMarkdown(fence.closing)).start,
+      after: nextLineStart(comment, end),
+    }
+  }
+  const tagOf = (tag: TsdocTag): MarkdownTag => ({
+    ...tag,
+    position: toMarkdown(tag.position),
   })
+  const tags = Arr.map(marks.tags, tagOf)
+  return {
+    tags,
+    starts: Arr.map(tags, positionOf),
+    spans: Arr.map(marks.fences, spanOf),
+  }
+}
+
+/** Every reading of the comment, with positions in its Markdown, in order. */
+const readAll = (
+  comment: CommentText,
+  found: Found,
+): ReadonlyArray<CommentReading> => {
+  const whole = fencesOf(readFences(comment.text))
+  const blocks = tagBlocks(comment, found.tags)
   const inBlock = (reading: FenceReading): CommentReading => ({
     _tag: "CommentFence",
-    reading: moveReading(reading, toFile),
-    block,
+    reading,
+    block: blockAt(blocks, found.starts, reading.offset),
   })
-  const first = Option.toArray(Option.map(opening, onTagLine))
-  return Arr.appendAll(first, Arr.map(part.readings, inBlock))
+  const content = contentRanges(comment, whole)
+  const readings = [
+    Arr.map(fenceReadings(comment, found, whole), inBlock),
+    Arr.getSomes(Arr.map(blocks, onTagLine)),
+    Arr.map(unseenTags(comment.text, found.starts, content), unseen),
+  ]
+  return Arr.sort(Arr.flatten(readings), Order.mapInput(Order.Number, placeOf))
 }
 
-/** The rest of the line of an `@example` tag, up to a later tag on it. */
-const restOfTagLine = (
+/**
+ * The fences of TSDoc and the readings of the pieces, each with the hidden
+ * opening lines that count. `whole` is the reading of the whole Markdown.
+ */
+const fenceReadings = (
   comment: CommentText,
-  part: Part,
-): Option.Option<TagRest> => {
-  const restOf = ({ end, lineEnd }: Tag): TagRest => ({
-    from: end,
-    text: String.slice(comment.text, end, Number.min(lineEnd, part.end)),
-  })
-  const isExample = (tag: Tag) => tag.isExample
-  return Option.map(Option.filter(part.tag, isExample), restOf)
+  { starts, spans }: Found,
+  whole: ReadonlyArray<Fence>,
+): ReadonlyArray<FenceReading> => {
+  const { text } = comment
+  const tsdoc = rangesOf(spans)
+  const outer = contentRanges(comment, outerFences(whole, tsdoc))
+  const pieces = readPieces(text, starts, spans, tsdoc, outer)
+  const tsdocFences = Arr.map(spans, (span) => readTsdocFence(text, span))
+  const hidden = withHidden(whole, tsdocFences, pieces)
+  return Arr.appendAll(hidden.tsdoc, hidden.pieces)
 }
 
-/** The first backtick or tilde of an opening line that starts the rest. */
-const openingOnTagLine = (rest: TagRest): Option.Option<number> => {
-  const firstMark = (opening: FenceLine) =>
-    rest.from + String.length(opening.prefix)
-  return Option.map(readOpening(rest.text), firstMark)
-}
+/** The ranges of the fences of TSDoc, from the opening marks to the end. */
+const rangesOf = (spans: ReadonlyArray<TsdocSpan>): Ranges => ({
+  starts: Arr.map(spans, (span) => span.opening),
+  ends: Arr.map(spans, (span) => span.end),
+})
 
-/** An example has the trimmed rest of its line as its title, if any. */
-const blockOf = (
-  rest: Option.Option<TagRest>,
-  hasOpening: boolean,
-): CommentBlock => {
-  const example = ({ text }: TagRest): CommentBlock => ({
-    _tag: "InExample",
-    title: hasOpening ? Option.none() : titleOf(text),
-  })
-  return Option.match(rest, {
-    onNone: () => ({ _tag: "OutsideExample" }),
-    onSome: example,
-  })
-}
+const onTagLine = (tag: TagBlock): Option.Option<CommentReading> =>
+  Option.map(tag.opening, (offset) => ({ _tag: "OpeningOnTagLine", offset }))
 
-/** The text without the spaces and tabs around it, unless nothing is left. */
-const titleOf = (text: string): Option.Option<string> => {
-  const first = String.search(text, titleStart)
-  const last = String.search(text, titleEnd)
-  const between = (from: number, to: number) => String.slice(text, from, to + 1)
-  return Option.zipWith(first, last, between)
+const unseen = (offset: number): CommentReading => ({
+  _tag: "TagNotSeen",
+  offset,
+})
+
+/** Where a reading is in the comment, for the order of the readings. */
+const placeOf = (reading: CommentReading): number =>
+  Match.valueTags(reading, {
+    CommentFence: ({ reading: fence }) => fence.offset,
+    OpeningOnTagLine: ({ offset }) => offset,
+    TagNotSeen: ({ offset }) => offset,
+  })
+
+/** The same reading, with each position in the file. */
+const toFile = (
+  comment: CommentText,
+  reading: CommentReading,
+): CommentReading => {
+  const move = (position: number) => fileOffset(comment, position)
+  return Match.valueTags(reading, {
+    CommentFence: (fence): CommentReading => ({
+      ...fence,
+      reading: moveReading(fence.reading, move),
+    }),
+    OpeningOnTagLine: ({ offset }): CommentReading => ({
+      _tag: "OpeningOnTagLine",
+      offset: move(offset),
+    }),
+    TagNotSeen: ({ offset }) => unseen(move(offset)),
+  })
 }

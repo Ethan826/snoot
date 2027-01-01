@@ -1,10 +1,11 @@
 {
   "reviewed": {
     "docs/tasks/m1a-find-fences.md": {
-      "sha256": "76fa9b66e68d7a05b2b655f5760364c9de16987f4123d3c0eda2a7923e2629ea",
+      "sha256": "078a48a08c8b7540f7157ca556fa43a92a7486d3f1c82712d076bea775535e11",
       "size": "XL",
-      "result": "clean",
-      "date": "2026-12-30"
+      "result": "accepted by the owner",
+      "date": "2027-01-01",
+      "note": "On 2027-01-01, the rule on the whitespace of an opening line was changed for M1b4 with only the linter run, and the owner accepted that."
     },
     "research/README.md": {
       "sha256": "efaf49ba9c0011e7a887da7d37c8ac901c49f239754175445983cef9f46e79d5",
@@ -21,11 +22,11 @@
       "note": "Two rounds, the limit. Two weak findings are open. The owner accepted the text as it stands. On 2026-12-30, the sentence about what the repository contains was corrected twice without a review, and the owner accepted that."
     },
     "AGENTS.md": {
-      "sha256": "22dfced685b69a37e3de42cc7d32f49c16c90b3bbaf0c1389215c1d591c5c552",
+      "sha256": "7b5f89c9381d9aa396ba9611e2a30f04bb63fa6e00d22b4582a427cd4334814e",
       "size": "L",
       "result": "accepted by the owner",
       "date": "2027-01-01",
-      "note": "The review covers the text outside the shared block, which comes from the skills repository. On 2026-12-30, seven rules and one sentence were added. Auditors read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. On 2026-12-31, one rule about the test table of a task was added without a review, and the owner accepted that. Later that day, two rules about approvals and lost examples, one about costs, and a wider rule about retrospectives were added with only the linter run, and the owner accepted that. On 2027-01-01, a rule about wrong programs, a rule about existing libraries, and a few words about the new check were added with only the linter run. The owner accepted the two rules. Later that day, one rule about TSDoc was added with only the linter run, and the owner accepted that."
+      "note": "The review covers the text outside the shared block, which comes from the skills repository. On 2026-12-30, seven rules and one sentence were added. Auditors read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. On 2026-12-31, one rule about the test table of a task was added without a review, and the owner accepted that. Later that day, two rules about approvals and lost examples, one about costs, and a wider rule about retrospectives were added with only the linter run, and the owner accepted that. On 2027-01-01, a rule about wrong programs, a rule about existing libraries, and a few words about the new check were added with only the linter run. The owner accepted the two rules. Later that day, one rule about TSDoc was added with only the linter run, and the owner accepted that. Later that day, three rules from the retrospective of M1b4 were added with only the linter run, and the owner accepted that."
     },
     "docs/dependency-intake.md": {
       "sha256": "08de5da4a720ccbcb1c295dcab5cd31bd7295c078e6cddbc4112b786eed40f56",
@@ -56,39 +57,39 @@
       "note": "Three rounds, the limit. The last round had four strong findings and several weak ones. The strong ones and most of the weak ones were fixed after that round, and no auditor has read those edits. The owner accepted the text as it stands. On 2026-12-30, one sentence about what the repository contains was corrected without a review, and the owner accepted that. On 2027-01-01, the sentences about TSDoc's parser were corrected with only the linter run, and the owner accepted that. Later that day, two sentences about fences in comments were changed with only the linter run, and the owner accepted that."
     },
     "REVIEW.md": {
-      "sha256": "afc7d6b14b45d453f85b75ef12531c26f5c165f563a3af46691fbca56ed9adbe",
+      "sha256": "6fd384acdd5ce87258f6bee80fb1f94259bcadba99896219f06c11c7b645a465",
       "size": "XL",
       "result": "accepted by the owner",
       "date": "2027-01-01",
-      "note": "Three rounds, the limit, on the text before M1a2. On 2026-12-30, the sections on M1a2 and M1b were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. After that, one open point was removed and one was updated, because the owner had decided both. On 2026-12-31, the section on M1b2 was added and two open points were removed without a full review. The owner accepted the text as it stands, with the earlier edit. Later that day, the list of questions, the section on a tag after backticks and two decisions were added with only the linter run, and the owner accepted that. On 2027-01-01, the questions and the decisions about TSDoc's parser were added with only the linter run, and the owner accepted that. Later that day, three sentences about TSDoc's fences were added with only the linter run, and the owner accepted that."
+      "note": "Three rounds, the limit, on the text before M1a2. On 2026-12-30, the sections on M1a2 and M1b were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. After that, one open point was removed and one was updated, because the owner had decided both. On 2026-12-31, the section on M1b2 was added and two open points were removed without a full review. The owner accepted the text as it stands, with the earlier edit. Later that day, the list of questions, the section on a tag after backticks and two decisions were added with only the linter run, and the owner accepted that. On 2027-01-01, the questions and the decisions about TSDoc's parser were added with only the linter run, and the owner accepted that. Later that day, three sentences about TSDoc's fences were added with only the linter run, and the owner accepted that. Later that day, the section on the implementation of M1b4 was added and two questions that the owner had answered were removed, with only the linter run, and the owner accepted that."
     },
     "docs/tasks/m1a2-lost-examples.md": {
-      "sha256": "37c8597841bd5802f595f6ee0b88bd8e8719db220ce56843ea6ae8fcc5c72a95",
+      "sha256": "2e6f8c17b0169885cf038b5c8e270c57a2be67c34d8442739135bcffee2dfb7a",
       "size": "XL",
       "result": "accepted by the owner",
-      "date": "2026-12-30",
-      "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. No auditor has read the text since then. The owner chose this order and accepted the text as it stands."
+      "date": "2027-01-01",
+      "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. No auditor has read the text since then. The owner chose this order and accepted the text as it stands. On 2027-01-01, the form of an opening line was changed for M1b4 with only the linter run, and the owner accepted that."
     },
     "docs/tasks/m1b-read-comments.md": {
-      "sha256": "5b3684ac05c8b336ba641b5ccbed26cd873997ca1c0d6efc776a8f73ccb61c09",
+      "sha256": "547b93652498a08a99b5c240cb7d76f3432aa2fbcf2ea0f702674485ea73c8d9",
       "size": "XL",
       "result": "accepted by the owner",
-      "date": "2026-12-31",
-      "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. After the implementation, rules and rulings were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. On 2026-12-31, the rule on HTML comments, ruling 9, one test row, and one list of rulings were changed for M1b2 without a full review, and the owner accepted that. Later that day, rulings 10 and 13 were changed with only the linter run, and the owner accepted that."
+      "date": "2027-01-01",
+      "note": "One round, in which one auditor read the text as its builder. Codex then reviewed the task, and the text was cleaned up. After the implementation, rules and rulings were added. One auditor read them, and the findings were fixed. No auditor has read those edits. The owner accepted the text as it stands. On 2026-12-31, the rule on HTML comments, ruling 9, one test row, and one list of rulings were changed for M1b2 without a full review, and the owner accepted that. Later that day, rulings 10 and 13 were changed with only the linter run, and the owner accepted that. On 2027-01-01, the section on what M1b4 replaced was added and the rule on the start of a line was changed, with only the linter run, and the owner accepted that."
     },
     "docs/tasks/m1b2-html-comments.md": {
-      "sha256": "8acf2250dd9bc0dd1a24c7767610e0b0bbb16d5760d5f87619089891be8bfa81",
-      "size": "L",
-      "result": "accepted by the owner",
-      "date": "2026-12-31",
-      "note": "No full review of this text. One auditor read an earlier draft, with a narrower rule, as its builder. Codex then reviewed the task, and its six findings were fixed. No auditor has read those edits. The owner accepted the text as it stands, and the sentence about the owner's approval was then added. On 2026-12-31, one test row and the first sentence of the problem were corrected without a full review, and the owner accepted that."
-    },
-    "docs/tasks/m1b4-tsdoc-tags.md": {
-      "sha256": "3437d1ffc19245b206a8c361ec18b53024a8e4d46fa899729e050c2e20b56b39",
+      "sha256": "54ba996334d3ed5933e170a7c278e420af289976a6c18b9ffb5315cc0fbf41f8",
       "size": "L",
       "result": "accepted by the owner",
       "date": "2027-01-01",
-      "note": "No full review of this text. One auditor read the first draft as its builder, and Codex reviewed the second and the third. The findings were fixed, and no auditor has read those edits. The owner accepted the text as it stands, and its approval was then added."
+      "note": "No full review of this text. One auditor read an earlier draft, with a narrower rule, as its builder. Codex then reviewed the task, and its six findings were fixed. No auditor has read those edits. The owner accepted the text as it stands, and the sentence about the owner's approval was then added. On 2026-12-31, one test row and the first sentence of the problem were corrected without a full review, and the owner accepted that. On 2027-01-01, three sentences about M1b4 were added or changed with only the linter run, and the owner accepted that."
+    },
+    "docs/tasks/m1b4-tsdoc-tags.md": {
+      "sha256": "99a2b84003b4a78592abd3f88e91d7639b56970942c323d1c0d9122d02bb67a3",
+      "size": "L",
+      "result": "accepted by the owner",
+      "date": "2027-01-01",
+      "note": "No full review of this text. One auditor read the first draft as its builder, and Codex reviewed the second and the third. The findings were fixed, and no auditor has read those edits. The owner accepted the text as it stands, and its approval was then added. After the implementation, step 8 and one list of causes were changed and three rulings were added, with only the linter run, and the owner accepted that."
     }
   },
   "awaiting": {}

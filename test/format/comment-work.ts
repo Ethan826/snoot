@@ -12,17 +12,12 @@ import { readComment } from "../../src/format/read-comment.ts"
 export const count = 10_000
 
 /**
- * `readFences` may read at most this many times the length of the comment in
- * most of these tests. These comments need fewer than ten.
+ * `readFences` may read at most this many times the length of the comment,
+ * in every test that counts work. It reads the whole comment once, each
+ * piece between the tags and the fences of TSDoc once, and the text of each
+ * fence of TSDoc once more, so about three times the length is enough.
  */
 export const budget = 10
-
-/**
- * `readFences` may read at most this many times the length of a comment, by
- * ruling 11 of M1b. The two comments in REVIEW.md need more than ten, so
- * their tests use this limit.
- */
-export const ruledBudget = 20
 
 /** The characters of the first argument of every recorded call. */
 const charactersGiven = (calls: ReadonlyArray<readonly [string]>) =>

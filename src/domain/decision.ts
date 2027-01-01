@@ -18,6 +18,7 @@ export const ProblemKind = Schema.Enum({
   NeverClosed: "NeverClosed",
   HidesExample: "HidesExample",
   NotOpened: "NotOpened",
+  TagNotSeen: "TagNotSeen",
 })
 
 /** One of the {@link ProblemKind} members. */

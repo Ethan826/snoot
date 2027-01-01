@@ -5,8 +5,6 @@ This file has the decisions that Ethan Kent, the owner of Snoot, has made about 
 ## Questions for the owner
 
 - Heald is a parser library that the owner wrote. When it can split text into words, which is planned for its version 2.0, should it read the words of an opening line and the directives, such as `// =>`, of [task M1d](docs/tasks/m1a-find-fences.md)? micromark would still read the Markdown.
-- Should a check before each commit look for the skills that AGENTS.md requires?
-- May we delete the local branches `feat/m1b-read-comments` and `docs/v1-architecture`, and a backup reference?
 
 ## Decisions on 2026-12-29
 
@@ -158,7 +156,7 @@ The owner decided three things:
 
 - A tag does not count if its line starts with three or more backticks, no other backtick comes between them and the tag, and a backtick follows the tag.
 - `readFences` may read twenty times the length of a comment. The task said ten. In the last review, Codex found a comment for which `readFences` reads 11.3 times the length, and the number does not grow with the comment. We then searched about 3,100 groups of lines, and the worst number was 14.3. The search does not prove that no comment is worse. Both comments are below.
-- The owner overruled one finding. It asked for a test of the answers of `holdsAt` in `src/format/comment-probe.ts`, which decides only whether to read further. We broke the function in two ways, and no result changed.
+- The owner overruled one finding. It asked for a test of the answers of `holdsAt` in `src/format/comment-probe.ts`, which decides only whether to read further. We broke the function in two ways, and no result changed. M1b4 later removed the file.
 
 Each comment below is a group of lines that repeats. `<99 x>` means 99 times the letter `x`, and `<199 spaces>` means 199 spaces.
 
@@ -228,6 +226,26 @@ We then looked for other text in which TSDoc finds an example and Snoot passes o
 The owner also decided that Snoot keeps the error for an opening line after the marker of a quote or list on the line of the tag, as in `` @example > ```ts ``.
 
 On 2027-01-01, the owner decided that Snoot sees a tag exactly where TSDoc sees one, and that a TypeScript fence that HTML hides under an `@example` is an error. VISION.md already asked for the rules of TSDoc. We had written our own rules instead, and did not tell the owner that they conflicted with it. We had rejected TSDoc's parser because it gives no positions, which is false for tags, and because it cannot read a fence of four backticks, which matters only for fences. [M1b4](docs/tasks/m1b4-tsdoc-tags.md) describes the change. It replaces M1b3, the small task above, which we finished and did not publish. Later that day, the owner gave two questions for every case, in this order: what does TSDoc do, and what is the most correct thing? So Snoot also reads each fence that TSDoc finds as TSDoc does. A fence in HTML or in a longer fence is then no longer an error. The owner also decided that Snoot reports an error if a line starts with `@example` and TSDoc does not see the tag. TSDoc misses a tag after an indented or an empty fence. A lone CR still ends a line.
+
+## Implementation of the task that reads a comment as TSDoc does
+
+Claude wrote the code of [M1b4](docs/tasks/m1b4-tsdoc-tags.md) on 2027-01-01, in the Tarlatan session `mydf0nt6-3gcqg7`. Codex and Claude reviewed it in turn, and we corrected it twice. Codex found both faults, and each had the same cause. A nonbreaking space looks like a space, and our patterns accepted only spaces and tabs:
+
+- Before the star of a line, TSDoc removes the nonbreaking space and the star. Snoot kept both, so the code of the example was wrong.
+- After `ts` on an opening line, Snoot took the word for another language. It passed over the example and reported nothing.
+
+There are 21 such characters. Our comparison with the design had missed the first fault, because both sides used the same code to remove the stars. After it, we looked for these characters only before the star and around the tag, and so missed the second. We then put each character at every position of six comments.
+
+The owner made two decisions:
+
+- If such a character hides `@example` from TSDoc, Snoot reports `TagNotSeen`.
+- On an opening line, such a character counts as a space, in comments and on Markdown pages.
+
+The last reviews, by Claude in operation `mydjv7rf-rpjaok` and by Codex in `mydjwpx6-5b6yj8`, had no findings.
+
+We compared the finished code with TSDoc's own code on 418,820 comments that have one character in the margin, and found no difference. We compared it with a script of the design on 6,986 real comments and 114,469 random ones, with the seeds 91 to 93, and found none either. The script shares TSDoc's tree, `readFences`, and `commentText` with Snoot, so this second comparison finds no mistake in those. We did not try two such characters in one comment.
+
+On 2027-01-01, the owner also approved two other changes. We will design a check that the skills required by AGENTS.md were opened, and bring the design to the owner. When M1b4 is on the main branch, we will delete the local branches `feat/m1b-read-comments` and `docs/v1-architecture`, and a backup reference.
 
 ## Other languages
 

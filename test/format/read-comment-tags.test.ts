@@ -7,7 +7,7 @@ import {
   inExample,
   outside,
 } from "../domain/comment-readings.ts"
-import { fence, line, word } from "../domain/readings.ts"
+import { fence, line, unclosed, word } from "../domain/readings.ts"
 
 /** Reads a comment that starts at offset 100 of its file. */
 const read = (lines: ReadonlyArray<string>, ending = "\n") =>
@@ -167,9 +167,9 @@ describe("readComment, which text is a tag", () => {
     )
   })
 
-  // The first tag in the fence makes Snoot read on past the second, which it
-  // then decides from that longer reading. The third is past it, and the
-  // fourth closes the fence before itself, so it counts.
+  // TSDoc does not see the fence of four backticks. It opens a fence at the
+  // first ``` and closes it at the third, and then sees the tag after it. It
+  // sees @example after ```` too. Markdown never closes the fence of four.
   it("finds a tag after the line that closes the fence, and none before", () => {
     const lines = [
       "/**", // 0
@@ -184,10 +184,13 @@ describe("readComment, which text is a tag", () => {
       " * ```", // 107
       " */",
     ]
-    const content = [126, 142, 158].map((at) => line("``` @param x", at + 3))
+    const param = [word("@param", 133), word("x", 140)]
+    const tag = [word("@example", 182), word("T", 191)]
     expect(read(lines)).toEqual(
       Option.some([
-        outside(fence(119, [word("js", 123)], content)),
+        outside(unclosed(119, [word("js", 123)])),
+        outside(fence(129, param, [line("``` @param x", 145)])),
+        outside(unclosed(177, tag)),
         inExample(tsFence(196), "T"),
       ]),
     )

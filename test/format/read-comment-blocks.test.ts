@@ -6,6 +6,7 @@ import {
   commentStart,
   inExample,
   outside,
+  tagNotSeen,
 } from "../domain/comment-readings.ts"
 import { failed, fence, line, unclosed, word } from "../domain/readings.ts"
 
@@ -57,11 +58,15 @@ describe("readComment, tags inside fences", () => {
       " */",
     ]
     const words = [word("js", 110), word("@example", 113), word("no", 122)]
+    // TSDoc does not close a fence on the line right after its opening line,
+    // so the empty fence at 44 runs on to ```ts, and TSDoc does not see the
+    // tag. Markdown closes that fence, so the tag is not in it.
     expect(read(lines)).toEqual(
       Option.some([
         outside(fence(107, words, [line("a", 128)])),
-        outside(fence(140, [], [])),
-        inExample(tsFence(168, "b"), "T"),
+        outside(fence(140, [], [line("```", 147), line("@example T", 154)])),
+        tagNotSeen(154),
+        outside(unclosed(182, [])),
       ]),
     )
   })
@@ -78,11 +83,12 @@ describe("readComment, tags inside fences", () => {
     " */",
   ]
 
+  // TSDoc sees the tag, and the fence that nobody closed ends with the quote.
   it.each(["```", "~~~"])("has no tag after %s that nobody closed", (mark) => {
     expect(read(quoted(mark))).toEqual(
       Option.some([
         outside(unclosed(109, [word("js", 112)])),
-        outside(tsFence(142, "b")),
+        inExample(tsFence(142, "b"), "T"),
       ]),
     )
   })
@@ -209,22 +215,28 @@ describe("readComment, blocks", () => {
     " */",
   ]
 
+  // TSDoc closes the fence at ```ts, which Markdown reads as a hidden
+  // opening line, and the last ``` opens a fence that nobody closed.
   it("keeps a fence that hides an example in the block before it", () => {
-    const content = [
-      line("a", 128),
-      line("@example", 133),
-      line("```ts", 145),
-      line("b", 154),
-    ]
+    const content = [line("a", 128), line("@example", 133)]
     expect(read(forgotten)).toEqual(
-      Option.some([outside(fence(119, [word("js", 122)], content, [145]))]),
+      Option.some([
+        outside(fence(119, [word("js", 122)], content, [145])),
+        outside(unclosed(159, [])),
+      ]),
     )
   })
 
+  // Markdown does not close the fence, so the tag is not on a content line
+  // of a closed fence, and TSDoc does not see it.
   it("finds no tag in a fence that nobody closed", () => {
     const lines = forgotten.filter((_, index) => index !== 7)
+    const content = [line("a", 128), line("@example", 133)]
     expect(read(lines)).toEqual(
-      Option.some([outside(unclosed(119, [word("js", 122)]))]),
+      Option.some([
+        outside(fence(119, [word("js", 122)], content)),
+        tagNotSeen(133),
+      ]),
     )
   })
 })

@@ -39,8 +39,10 @@ describe("readComment, fences that close right before a tag", () => {
     const lines = repeated(["``` @param x @see y"], count)
     const text = `/**\n * @remarks\n${lines} */`
     const { readings, fences } = measure(text)
-    // Every odd line opens a fence and every even line closes it.
-    expect(readings).toEqual(Option.some(count / 2))
+    // TSDoc does not close a fence on the line after its opening line, so
+    // each fence of TSDoc takes three lines. The last line opens a fence that
+    // nobody closed.
+    expect(readings).toEqual(Option.some((count - 1) / 3 + 1))
     expect(fences).toBeLessThanOrEqual(budget * text.length)
   }, 60_000)
 })

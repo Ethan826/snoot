@@ -33,18 +33,22 @@ const prefixTypes = [
   "blockQuotePrefixWhitespace",
 ]
 
-/** Indentation, then three or more backticks or tildes, then any blanks. */
-const markers = "^([ \\t]*)(?:`{3,}|~{3,})[ \\t]*"
+/**
+ * Indentation, then three or more backticks or tildes, then any whitespace.
+ * Whitespace is the class `\s` of JavaScript, such as a space, a tab or a
+ * nonbreaking space (U+00A0). The line has no line ending.
+ */
+const markers = "^(\\s*)(?:`{3,}|~{3,})\\s*"
 
-/** What ends the language: a space, a tab, or the end of the line. */
-const after = "(?:[ \\t]|$)"
+/** What ends the language: whitespace, or the end of the line. */
+const after = "(?:\\s|$)"
 
 const languages = Arr.join(Record.values(FenceLanguage.enums), "|")
 
 /**
- * Three or more backticks or tildes, perhaps spaces or tabs, and a language
- * that Snoot selects, then a space, a tab, or the end of the line. The first
- * group is the indentation before the backticks or tildes.
+ * Three or more backticks or tildes, perhaps whitespace, and a language that
+ * Snoot selects, then whitespace or the end of the line. The first group is
+ * the indentation before the backticks or tildes.
  */
 const openingPattern = new RegExp(`${markers}(?:${languages})${after}`)
 

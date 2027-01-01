@@ -35,7 +35,7 @@ The input is one documentation comment, as in M1b. Snoot does not read `tsdoc.js
 5. Cut the text at the `@` of each block tag that has only spaces or tabs before it on its line, and take out each fence of TSDoc. Do not cut or take out anything on a content line of an outer fence. Read each piece that is left with `readFences`, as a page of its own. Leave out a reading that starts in a fence of TSDoc. After such a fence, the next piece starts on the next line, so text after its closing marks opens no fence.
 6. A fence or a failed opening belongs to the last block tag before it. If that tag is `@example`, it is in an example.
 7. In the whole reading of step 4, a closed fence can hide an opening line. If it starts at the offset of a fence of TSDoc, the fence of TSDoc hides the same lines. For this fence and for every fence of step 5, a hidden opening line counts only if no reading of steps 3 and 5 is a fence at its offset. This keeps the error of [M1a2](m1a2-lost-examples.md) for an author who forgets to close a fence.
-8. If a line starts with `@example` after only spaces or tabs, in upper or lower case, and a space, a tab, or the end of the line follows, TSDoc should see a tag there. If it does not, and the line is not on a content line of a closed fence in the reading of step 4, the result has `TagNotSeen` at the `@`.
+8. If a line starts with `@example` after only whitespace, in upper or lower case, and whitespace or the end of the line follows, TSDoc should see a tag there. Whitespace is every character that `\s` matches in JavaScript. If TSDoc does not see it, and the line is not on a content line of a closed fence in the reading of step 4, the result has `TagNotSeen` at the `@`.
 
 Return all the readings in the order of their offsets. The title of an example and the opening line on the line of the tag keep the rules of M1b, with its rulings 5, 6, and 13.
 
@@ -50,7 +50,7 @@ Snoot then reads each TypeScript fence that TSDoc finds in an example, with the 
 
 ## The new error
 
-Add `TagNotSeen` to `CommentReading`, with an offset, and to the end of `ProblemKind`. `decideCommentFence` refuses it with the problem of the same name, and with no title. When a later task writes the message, it has to say that TSDoc does not see this `@example`, and give the likely causes: a fence before it that is indented, empty, or not closed, or an inline tag such as `{@link` that does not end on its line.
+Add `TagNotSeen` to `CommentReading`, with an offset, and to the end of `ProblemKind`. `decideCommentFence` refuses it with the problem of the same name, and with no title. When a later task writes the message, it has to say that TSDoc does not see this `@example`, and give the likely causes: a fence before it that is indented, empty, or not closed, an inline tag such as `{@link` that does not end on its line, or a nonbreaking space right before or after the tag.
 
 ## Results
 
@@ -305,6 +305,12 @@ TSDoc's parser has many `throw` statements. None ran in 44,468 real comments or 
 8. Coordinator, 2027-01-01: keep the error for a hidden opening line, as step 7 says. If an author forgets to close two fences, TSDoc pairs the wrong marks, and an example between them is lost without this error.
 9. Coordinator, 2027-01-01: two rows of the table in [M1b2](m1b2-html-comments.md) change. A `ts` fence in an HTML comment is a closed fence outside an example, with no tag, and with `@param x` after it.
 10. Owner, 2027-01-01: a tag on a content line of a fence that is closed in Markdown gives no `TagNotSeen`, as step 8 says.
+
+We added these rulings after the first review of the code:
+
+11. Owner, 2027-01-01: if whitespace other than a space or a tab, right before or after `@example`, hides the tag from TSDoc, that is the error of step 8. The step covered only spaces and tabs before.
+12. Coordinator, 2027-01-01, by ruling 1: on a later line, `commentText` leaves out every whitespace character before the star, as TSDoc does. M1b said spaces and tabs.
+13. Owner, 2027-01-01: on the opening line of a fence, every whitespace character counts as a space does, in comments and on Markdown pages. It can come before the language, end it, and split words outside quotes. This changes the rule of [M1a](m1a-find-fences.md#the-opening-line), which said spaces and tabs. Without it, Snoot passed over an example with a nonbreaking space after `ts`, and reported nothing.
 
 ## Tests
 

@@ -22,7 +22,8 @@ export const moveReading = (reading: FenceReading, move: Move): FenceReading =>
     Fence: (fence) => moveFence(fence, move),
   })
 
-const moveFence = (fence: Fence, move: Move): Fence => {
+/** The same fence, with `move` applied to every offset in it. */
+export const moveFence = (fence: Fence, move: Move): Fence => {
   const word = (each: PageText): PageText => ({
     ...each,
     offset: move(each.offset),

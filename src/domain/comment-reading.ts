@@ -52,8 +52,25 @@ export const OpeningOnTagLine = Schema.TaggedStruct("OpeningOnTagLine", {
 /** An opening line on the line of the tag. See {@link OpeningOnTagLine}. */
 export type OpeningOnTagLine = typeof OpeningOnTagLine.Type
 
+/**
+ * A line that starts with `@example`, after only whitespace, in upper or
+ * lower case, and then whitespace or the end of the line, where TSDoc sees
+ * no tag, outside the content lines of every closed fence. Whitespace is any
+ * character of `\s` of JavaScript, such as a nonbreaking space, which hides
+ * the tag from TSDoc. An example there would be lost. The offset is the
+ * position in the file of its `@`.
+ */
+export const TagNotSeen = Schema.TaggedStruct("TagNotSeen", { offset: Offset })
+
+/** A tag that TSDoc does not see. See {@link TagNotSeen}. */
+export type TagNotSeen = typeof TagNotSeen.Type
+
 /** What reading a documentation comment finds at one place. */
-export const CommentReading = Schema.Union([CommentFence, OpeningOnTagLine])
+export const CommentReading = Schema.Union([
+  CommentFence,
+  OpeningOnTagLine,
+  TagNotSeen,
+])
 
 /** One result of reading a comment. See {@link CommentReading}. */
 export type CommentReading = typeof CommentReading.Type

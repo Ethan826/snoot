@@ -66,7 +66,7 @@ Every decision has the offset of the fence or the failed opening.
 
 ## The opening line
 
-Split the text after the backticks or tildes into words at spaces and tabs. A double quote starts a quoted part, which ends at the next double quote. Spaces and tabs inside a quoted part do not split a word. A double quote with no other after it is an ordinary character. Read the source text, and do not apply Markdown escapes to it.
+Split the text after the backticks or tildes into words at whitespace. Whitespace is every character that `\s` matches in JavaScript, such as a space, a tab, or a nonbreaking space. The first version of this task said spaces and tabs, and the owner changed that on 2027-01-01, in [M1b4](m1b4-tsdoc-tags.md#rulings). A double quote starts a quoted part, which ends at the next double quote. Whitespace inside a quoted part does not split a word. A double quote with no other after it is an ordinary character. Read the source text, and do not apply Markdown escapes to it.
 
 The first word is the language. Snoot selects `ts` and `typescript`, and passes over every other language. Each later word of a selected fence has one of these forms, in any order:
 
@@ -95,7 +95,7 @@ List the problems in the order of their offsets. If two problems have the same o
 
 A failed opening is a line that looks like the start of a `ts` fence, in a place where micromark finds no fence. These two things are true of it:
 
-- After any indentation, and any list or quote markers, the line has three or more backticks or tildes, then perhaps spaces or tabs, and then `ts` or `typescript`. A space, a tab, or the end of the line comes next.
+- After any indentation, and any list or quote markers, the line has three or more backticks or tildes, then perhaps whitespace, and then `ts` or `typescript`. Whitespace or the end of the line comes next.
 - micromark reads the line as part of a paragraph, or as the text of a heading that is underlined with `=` or `-`. The line does not start inside inline HTML, such as a comment in the middle of a paragraph.
 
 A line such as `` ```ts sample ``` `` is a failed opening too. On the page, it appears as inline code, but the author may have meant an example. A line that starts with `` ```ts``` `` is not a failed opening, because a backtick comes right after the language.

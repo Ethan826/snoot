@@ -13,12 +13,18 @@ import { readComment } from "../../src/format/read-comment.ts"
 import { lostPages } from "./markdown-pieces.ts"
 
 /**
- * Pages of the Markdown pieces, which hold no block tag and no `*\/`. Each
- * starts with a closed fence and a failed opening, as `lostPages` builds it,
- * so it has no byte order mark at its start, and every page has both kinds
- * of reading.
+ * A page with a tilde in place of each backtick. TSDoc finds fences of
+ * backticks, and reads them in its own way, but finds no fence of tildes.
  */
-const pages = Arbitrary.map(lostPages, (lost) => lost.page)
+const withTildes = (page: string) => page.replaceAll("`", "~")
+
+/**
+ * Pages of the Markdown pieces, which hold no block tag and no `*\/`, with
+ * tildes in place of backticks. Each starts with a closed fence and a failed
+ * opening, as `lostPages` builds it, so it has no byte order mark at its
+ * start, and every page has both kinds of reading.
+ */
+const pages = Arbitrary.map(lostPages, (lost) => withTildes(lost.page))
 
 /** The page as a comment: ` * ` before each line, after a line of `/**`. */
 const asComment = (page: string) => {
@@ -59,10 +65,14 @@ const withoutOffsets = (reading: FenceReading): FenceReading =>
     Fence: fenceAtZero,
   })
 
-/** The reading of a result outside every example, or nothing. */
+/**
+ * The reading of a result outside every example, or nothing. A result with
+ * no reading still counts in the number of results, so it fails the test.
+ */
 const outsideReading = (result: CommentReading) =>
   Match.valueTags(result, {
     OpeningOnTagLine: () => [],
+    TagNotSeen: () => [],
     CommentFence: ({ reading, block }) =>
       Match.valueTags(block, {
         OutsideExample: () => [withoutOffsets(reading)],

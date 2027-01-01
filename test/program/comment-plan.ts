@@ -136,6 +136,15 @@ const decide = (fence: Placed): Decision => {
   return refuse([unknown], title)
 }
 
+/** The margins whose Markdown puts a space before the marks of a fence. */
+const unseenMargins: ReadonlyArray<string> = ["starAndSpace", "indented"]
+
+/** The last content line of every fence. */
+const lastLine = "last"
+
+/** A piece with `@Word` in place of a block tag. */
+const hiddenTags = (piece: string) => piece.replace(/@(param|example)/, "@Word")
+
 const nameTitle = Option.some("N")
 const noRun: Example = { _tag: "Moded", mode: FenceMode.enums.NoRun }
 
@@ -163,9 +172,15 @@ export const buildComment = (plan: CommentPlan): BuiltComment => {
     const title =
       block.tag === "titled" ? Option.some("T😀 i") : Option.none<string>()
     for (const planned of block.fences) {
+      // TSDoc finds no fence of tildes, and none after an extra space, so it
+      // sees a block tag in the code of such a fence. There, the code has
+      // @Word in place of each block tag.
+      const marks = planned.kind === "hiding" ? "~~~" : "```"
+      const isSeen = marks === "```" && !unseenMargins.includes(plan.margin)
+      const pieceOf = (piece: string) => (isSeen ? piece : hiddenTags(piece))
       text += margin.before
       const fenceOffset = here()
-      text += "```"
+      text += marks
       const words = openings[planned.kind].map((word, index) => {
         text += index === 0 ? "" : " "
         const placed = { text: word, offset: here() }
@@ -176,7 +191,7 @@ export const buildComment = (plan: CommentPlan): BuiltComment => {
       const lines: Array<ContentLine> = planned.lines.map((line, index) => {
         const start = margin[marginParts[line.blank]]
         const isBlank = line.blank !== "none"
-        const content = isBlank ? "" : `x${line.pieces.join("")}.`
+        const content = isBlank ? "" : `x${line.pieces.map(pieceOf).join("")}.`
         // An empty line after a lone CR must not end with LF, which would
         // make the two one CRLF in the file.
         const isJoined = `${start}${content}` === "" && lastEnding === "\r"
@@ -194,10 +209,15 @@ export const buildComment = (plan: CommentPlan): BuiltComment => {
       if (planned.kind === "hiding") {
         text += margin.before
         hidden.push(here())
-        lines.push({ text: "```ts", offset: here(), spaces: 0 })
-        text += `\`\`\`ts${end()}`
+        lines.push({ text: `${marks}ts`, offset: here(), spaces: 0 })
+        text += `${marks}ts${end()}`
       }
-      text += `${margin.before}\`\`\`${end()}`
+      // TSDoc does not close a fence on the line after its opening line, so
+      // each fence ends its content with this line.
+      text += margin.content
+      lines.push({ text: lastLine, offset: here(), spaces: 0 })
+      text += `${lastLine}${end()}`
+      text += `${margin.before}${marks}${end()}`
       const reading: CommentReading = {
         _tag: "CommentFence",
         reading: {

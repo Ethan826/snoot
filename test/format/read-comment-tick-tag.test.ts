@@ -1,13 +1,8 @@
 import { describe, expect, it } from "@effect/vitest"
 import { Option } from "effect"
 import { readComment } from "../../src/format/read-comment.ts"
-import {
-  commentOf,
-  commentStart,
-  inExample,
-  outside,
-} from "../domain/comment-readings.ts"
-import { fence, line, word } from "../domain/readings.ts"
+import { commentOf, commentStart, outside } from "../domain/comment-readings.ts"
+import { fence, line, unclosed, word } from "../domain/readings.ts"
 
 /** Reads a comment that starts at offset 100 of its file. */
 const read = (lines: ReadonlyArray<string>) =>
@@ -94,10 +89,14 @@ describe("readComment, a tag after backticks that open no fence", () => {
       " * ```", // 58
       " */",
     ]
+    // TSDoc does not close a fence on the line right after its opening line,
+    // so the line of the tag is content, and TSDoc closes the fence at ```ts,
+    // which Markdown reads as a hidden opening line.
+    const content = [line("```` @example x", 128)]
     expect(read(lines)).toEqual(
       Option.some([
-        outside(fence(119, [word("js", 122)], [])),
-        inExample(tsFence(147), "x"),
+        outside(fence(119, [word("js", 122)], content, [147])),
+        outside(unclosed(161, [])),
       ]),
     )
   })

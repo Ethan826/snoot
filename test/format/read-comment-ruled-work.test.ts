@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest"
 import { Option } from "effect"
 import { vi } from "vitest"
-import { measure, ruledBudget } from "./comment-work.ts"
+import { budget, measure } from "./comment-work.ts"
 
 // Each function of the two modules is the real one, wrapped in a spy that
 // records its calls, so the tests count the characters that each reader of
@@ -14,8 +14,9 @@ const repeats = 200
 
 /**
  * The groups of lines of the two comments in REVIEW.md, under
- * "Implementation of the comment task", for which `readFences` reads more
- * than ten times the length of the comment.
+ * "Implementation of the comment task", for which the reader of tags that
+ * TSDoc replaced had `readFences` read more than ten times the length of the
+ * comment.
  */
 const groups = [
   {
@@ -51,13 +52,13 @@ const groups = [
 
 describe("readComment, work within the limit of the rulings", () => {
   it.each(groups)(
-    "reads $name within twenty times its length",
+    "reads $name within ten times its length",
     (group) => {
       const lines = group.lines.map((each) => `${each}\n`).join("")
       const text = `/**\n${lines.repeat(repeats)}*/`
       const { readings, fences } = measure(text)
       expect(Option.isSome(readings)).toBe(true)
-      expect(fences).toBeLessThanOrEqual(ruledBudget * text.length)
+      expect(fences).toBeLessThanOrEqual(budget * text.length)
     },
     60_000,
   )

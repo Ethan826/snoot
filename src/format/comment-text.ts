@@ -18,6 +18,8 @@ export interface CommentText {
   readonly lines: Arr.NonEmptyReadonlyArray<CommentLine>
   /** The start of each line, in order, for searches. */
   readonly starts: ReadonlyArray<number>
+  /** The start of each line in the file, in order, for searches. */
+  readonly fileStarts: ReadonlyArray<number>
 }
 
 /**
@@ -63,8 +65,13 @@ const shortest = String.length(opener) + String.length(closer)
 /** A line ending: CRLF, a lone CR, or LF. */
 const lineEnding = /\r\n|\r|\n/g
 
-/** Spaces and tabs, one star, and one space, at the start of a later line. */
-const starPrefix = /^[ \t]*\* ?/
+/**
+ * Whitespace, one star, and one space, at the start of a later line. The
+ * whitespace is any character of `\s` of JavaScript, which TSDoc's
+ * LineExtractor skips. A later line holds no LF or CR, so `\s` cannot cross
+ * a line ending.
+ */
+const starPrefix = /^\s*\* ?/
 
 /**
  * The text between `/**` and `*\/`, if the text is one whole documentation
@@ -88,9 +95,11 @@ export const commentBody = (text: string): Option.Option<string> => {
  * The Markdown of a comment body, as TSDoc reads it, and where each line is
  * in the file. `bodyOffset` is the position of the body in the file.
  *
- * The first line loses one space at its start. Each later line loses its
- * spaces and tabs, one star, and one space after the star. A later line
- * without a star after its spaces and tabs keeps every character, so in a
+ * The first line loses one space at its start. Each later line loses the
+ * whitespace at its start, one star, and one space after the star. The
+ * whitespace is any character of `\s` of JavaScript, as in TSDoc, such as a
+ * nonbreaking space, U+2028 or U+2029, which do not end a line here. A later
+ * line without a star after its whitespace keeps every character, so in a
  * comment without stars the star of a list item is lost, as in TSDoc.
  *
  * A lone CR becomes LF, and the other line endings stay as they are. When a
@@ -117,12 +126,36 @@ export const commentText = (body: string, bodyOffset: Offset): CommentText => {
     text: String.ReducerConcat.combineAll(Arr.map(pieces, textOf)),
     lines,
     starts: Arr.map(lines, (line) => line.start),
+    fileStarts: Arr.map(lines, (line) => line.start + line.shift),
   }
 }
 
 /** The position in the file of a position in the Markdown of the comment. */
 export const fileOffset = (comment: CommentText, position: number): Offset =>
   position + lineOf(comment, position).shift
+
+/**
+ * The position in the Markdown of a position in the file, which must be in
+ * the Markdown of its line, and not in the star or the whitespace before it.
+ */
+export const markdownOffset = (
+  comment: CommentText,
+  position: Offset,
+): number => {
+  const index = countBefore(comment.fileStarts, position + 1) - 1
+  const line = Option.getOrElse(Arr.get(comment.lines, index), () =>
+    Arr.headNonEmpty(comment.lines),
+  )
+  return position - line.shift
+}
+
+/** The start of the line after the one that holds a position, or the end. */
+export const nextLineStart = (comment: CommentText, position: number) => {
+  const index = countBefore(comment.starts, position + 1)
+  return Option.getOrElse(Arr.get(comment.starts, index), () =>
+    String.length(comment.text),
+  )
+}
 
 /**
  * The line of the Markdown that holds a position. A line holds its line
@@ -178,7 +211,7 @@ const keptFrom = (body: string, line: BodyLine, index: number): number => {
 const firstLineStart = (text: string): number =>
   String.startsWith(text, space) ? 1 : 0
 
-/** A later line loses its spaces and tabs, a star, and one space. */
+/** A later line loses its whitespace, a star, and one space. */
 const laterLineStart = (text: string): string =>
   pipe(
     String.match(text, starPrefix),

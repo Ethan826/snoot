@@ -46,15 +46,16 @@ export type ContentLine = typeof ContentLine.Type
  *
  * A content line is a hidden opening line if all of these are true. It opens
  * a TypeScript fence: after any indentation and any markers of lists and
- * quotes, it has three or more backticks or tildes, perhaps spaces or tabs,
- * `ts` or `typescript`, and then a space, a tab, or the end of the line. Its
- * marks are the character of this fence's marks, at least as many times. With
- * backticks, no other backtick follows the marks. And no later content line
- * closes it: such a line has only that character after its prefix, at least
- * as many times as the opening line, and perhaps spaces or tabs, and its
- * prefix without spaces and tabs is that of the opening line, with or
- * without the opening line's list markers. `hiddenOpenings` in
- * `src/format/hidden-openings.ts` finds them.
+ * quotes, it has three or more backticks or tildes, perhaps whitespace, `ts`
+ * or `typescript`, and then whitespace or the end of the line. Whitespace
+ * here is the class `\s` of JavaScript, such as a space, a tab or a
+ * nonbreaking space (U+00A0). Its marks are the character of this fence's
+ * marks, at least as many times. With backticks, no other backtick follows
+ * the marks. And no later content line closes it: such a line has only that
+ * character after its prefix, at least as many times as the opening line, and
+ * perhaps spaces or tabs, and its prefix without spaces and tabs is that of
+ * the opening line, with or without the opening line's list markers.
+ * `hiddenOpenings` in `src/format/hidden-openings.ts` finds them.
  */
 export const Closed = Schema.TaggedStruct("Closed", {
   lines: Schema.Array(ContentLine),
@@ -78,10 +79,11 @@ export type Unclosed = typeof Unclosed.Type
  * A code fence that CommonMark finds in a page.
  *
  * The offset is the position of the first backtick or tilde. The words are
- * the opening line after the backticks or tildes, split at spaces and tabs
- * outside double quotes. `closing` says whether CommonMark finds a closing
- * line for the fence. Only a closed fence has content lines and hidden
- * opening lines.
+ * the opening line after the backticks or tildes, split at whitespace outside
+ * double quotes. Whitespace is the class `\s` of JavaScript, such as a space,
+ * a tab or a nonbreaking space (U+00A0). `closing` says whether CommonMark
+ * finds a closing line for the fence. Only a closed fence has content lines
+ * and hidden opening lines.
  *
  * The words, and the lines, are in the order of the page, so their offsets
  * increase. A word with a larger offset is a later word. Code that reads a

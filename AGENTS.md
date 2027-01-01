@@ -80,6 +80,21 @@ time. A search that repeated random groups of lines then found many more in a
 minute. The task gave no reason for its limit, and the owner had to raise it at
 the end.
 
+When a review finds a wrong result for one kind of input, put that kind in
+every place where it can occur before you start the correction. In M1b4, a
+review found a nonbreaking space before the star of a line. We tried it there
+and around the tag. The next review found it after `ts`, and that took another
+correction and two more reviews.
+
+If a comparison shares code with Snoot, check that code in a second way, with
+results that come from neither. Do it before the first review. In M1b4, we wrote
+that our comparison shared `commentText` with Snoot, and did not check it. The
+first review found a bug there.
+
+Before you launch an implementer, look in the task for steps that the brief of
+Tarlatan forbids, such as to delete a file. The coordinator does those steps.
+In M1b4, this cost a second launch, for $2.36.
+
 In a report, give only numbers that a command printed. We once worked out the
 length of a comment by hand, and the number that we gave the owner was twice the
 real one.

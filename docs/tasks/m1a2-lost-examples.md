@@ -20,7 +20,7 @@ In this document, a fence is unclosed if CommonMark finds no closing line for it
 
 Where these rules and M1a differ, follow these rules.
 
-An opening line of a TypeScript fence has the form that M1a gives for a failed opening: after any indentation, and any list or quote markers, it has three or more backticks or tildes, then perhaps spaces or tabs, then `ts` or `typescript`, and then a space, a tab, or the end of the line.
+An opening line of a TypeScript fence has the form that M1a gives for a failed opening: after any indentation, and any list or quote markers, it has three or more backticks or tildes, then perhaps whitespace, then `ts` or `typescript`, and then whitespace or the end of the line.
 
 ### Rule 1: an example inside another fence
 

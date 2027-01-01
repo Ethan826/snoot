@@ -4,6 +4,8 @@ Ethan Kent, the owner of Snoot, approved this task for implementation on 2026-12
 
 The owner decides what Snoot does. The coordinator runs Tarlatan, the tool that starts each agent. The implementer writes the code.
 
+[M1b4](m1b4-tsdoc-tags.md) later changed how Snoot reads fences in an HTML comment. A tag there still counts.
+
 ## Problem
 
 As we first wrote [M1b](m1b-read-comments.md), a tag in an HTML comment is not a tag. Snoot looks for `<!--` before the tag, and also finds it in code. In this documentation comment, no HTML comment starts:
@@ -29,13 +31,15 @@ We first drafted a narrower rule for where an HTML comment starts. An agent that
 
 Remove the rule. A tag counts in an HTML comment as it does anywhere else, which is also what TSDoc does. In `src/format`, remove the code that only this rule uses, such as `openComment` and `hasCommentEnd` in `comment-tags.ts`, and correct the TSDoc that describes the rule. Do not add a rule in its place.
 
-The other rules of M1b stay the same. These are the results in an HTML comment:
+The other rules of M1b stay the same. These were the results in an HTML comment before M1b4:
 
 | In `<!--` and `-->`, each on its own line | Result |
 | --- | --- |
 | `@example` and a `ts` fence | The fence is in an example, and Snoot checks it |
 | A `ts` fence and no tag | Nothing, as before, because no reader sees the fence |
 | A `ts` fence, and then `@param x` | A failed opening. The part ends at the tag, so the HTML comment in it has no end, and rule 2 of [M1a2](m1a2-lost-examples.md) refuses the fence |
+
+Since M1b4, the `ts` fence in the last two rows is a closed fence outside an example, because TSDoc finds it. Snoot counts it and does not check it.
 
 An author who wants to keep an example that does not work can write `ts ignore reason="..."` on its opening line.
 

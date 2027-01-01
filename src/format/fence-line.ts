@@ -38,10 +38,12 @@ const prefixStep = /[ \t]|>|[-+*](?=[ \t])|[0-9]{1,9}[.)](?=[ \t])/g
 const languages = Arr.join(Record.values(FenceLanguage.enums), "|")
 
 /**
- * The rest of an opening line: perhaps spaces or tabs, and a language that
- * Snoot selects, then a space, a tab, or the end of the line.
+ * The rest of an opening line: perhaps whitespace, and a language that Snoot
+ * selects, then whitespace or the end of the line. Whitespace is the class
+ * `\s` of JavaScript, such as a space, a tab or a nonbreaking space (U+00A0).
+ * A closing line and a prefix allow only spaces and tabs.
  */
-const openingRest = new RegExp(`^[ \\t]*(?:${languages})(?:[ \\t].*)?$`, "s")
+const openingRest = new RegExp(`^\\s*(?:${languages})(?:\\s.*)?$`, "s")
 
 /** The rest of a closing line: perhaps spaces or tabs. */
 const closingRest = /^[ \t]*$/

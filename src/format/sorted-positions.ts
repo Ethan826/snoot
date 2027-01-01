@@ -31,6 +31,27 @@ export const countBefore = (
   return low
 }
 
+/** Whether a sorted list holds the position. */
+export const hasPosition = (
+  sorted: ReadonlyArray<number>,
+  position: number,
+): boolean => countBefore(sorted, position + 1) > countBefore(sorted, position)
+
+/**
+ * Ranges of a text, each from its start up to its end, in order, with none
+ * overlapping another.
+ */
+export interface Ranges {
+  readonly starts: ReadonlyArray<number>
+  readonly ends: ReadonlyArray<number>
+}
+
+/** Whether a position is in one of the ranges. */
+export const isInRanges = (ranges: Ranges, position: number): boolean => {
+  const index = countBefore(ranges.starts, position + 1) - 1
+  return Option.exists(Arr.get(ranges.ends, index), (end) => position < end)
+}
+
 /** The start of every match of a global pattern, in the order of the text. */
 export const positionsOf = (
   text: string,
