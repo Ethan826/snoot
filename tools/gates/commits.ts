@@ -34,6 +34,21 @@ const isCode = /^(?:src|test|tools)(?:\/|$)/
 /** The text may start with a quotation mark, a backtick or a parenthesis. */
 const retrospectiveLine = /^Retrospective: +["'`(]*[\p{L}\p{N}]/u
 
+/** The lines of a message, without the comments that Git removes. */
+const linesOf = (message: string) =>
+  message.split("\n").filter((line) => !line.startsWith("#"))
+
+const subjectOf = (message: string) =>
+  linesOf(message).find((line) => line.trim() !== "")
+
+/** Whether a commit with this message and these paths needs the line. */
+export const needsRetrospective = (
+  message: string,
+  paths: ReadonlyArray<string>,
+): boolean =>
+  hasTypeOfChange.test(subjectOf(message) ?? "")
+  || paths.some((path) => isCode.test(path))
+
 /**
  * What is wrong with the message of a commit that changes the files at these
  * paths, if anything.
@@ -42,12 +57,9 @@ export const messageProblem = (
   message: string,
   paths: ReadonlyArray<string>,
 ): string | undefined => {
-  const lines = message.split("\n").filter((line) => !line.startsWith("#"))
-  const subject = lines.find((line) => line.trim() !== "")
-  if (subject === undefined) return "the message is empty"
-  const needsLine =
-    hasTypeOfChange.test(subject) || paths.some((path) => isCode.test(path))
-  return !needsLine || lines.some((line) => retrospectiveLine.test(line))
+  if (subjectOf(message) === undefined) return "the message is empty"
+  const hasLine = linesOf(message).some((line) => retrospectiveLine.test(line))
+  return hasLine || !needsRetrospective(message, paths)
     ? undefined
     : "a commit of type feat or fix, or one that changes src, test or tools, "
         + "needs a line that starts with `Retrospective: `"
