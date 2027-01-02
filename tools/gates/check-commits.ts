@@ -2,22 +2,11 @@
 // files, for the hook. Without one, checks every commit after origin/main. For
 // a merge commit, only a file that differs from every parent counts, so a merge
 // that only joins two branches needs no line, unless its type is feat or fix.
-import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { messageProblem } from "./commits.ts"
+import { git, namesOnly, pathsIn, stagedPaths } from "./staged.ts"
 
 const base = "refs/remotes/origin/main"
-
-/** The most bytes that Git may print. Node allows only 1 MiB by default. */
-const outputLimit = 2 ** 30
-
-/** Runs Git on the commits as they are, without `git replace`. */
-const git = (...args: ReadonlyArray<string>) =>
-  execFileSync("git", ["--no-replace-objects", ...args], {
-    encoding: "utf8",
-    maxBuffer: outputLimit,
-    stdio: ["ignore", "pipe", "ignore"],
-  })
 
 const hasBase = () => {
   try {
@@ -25,39 +14,6 @@ const hasBase = () => {
     return true
   } catch {
     return false
-  }
-}
-
-/** With -z, Git ends each path with a zero, and quotes no name. */
-const pathsIn = (output: string) =>
-  output.split("\0").filter((path) => path !== "")
-
-/** A file that moved counts at its old path and at its new one. */
-const namesOnly = [
-  "--name-only",
-  "--no-renames",
-  "--ignore-submodules=none",
-  "-z",
-] as const
-
-/** The other parents of the merge that is being committed, if there is one. */
-const mergedCommits = () => {
-  const path = git("rev-parse", "--git-path", "MERGE_HEAD").trimEnd()
-  if (!existsSync(path)) return []
-  return readFileSync(path, "utf8")
-    .split("\n")
-    .filter((id) => id !== "")
-}
-
-/** The staged files that differ from every parent of the next commit. */
-const stagedPaths = () => {
-  const staged = (...parent: ReadonlyArray<string>) =>
-    pathsIn(git("diff", "--cached", ...namesOnly, ...parent))
-  try {
-    const others = mergedCommits().map((id) => new Set(staged(id)))
-    return staged().filter((path) => others.every((paths) => paths.has(path)))
-  } catch {
-    return undefined
   }
 }
 
