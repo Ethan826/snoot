@@ -128,7 +128,10 @@ describe("an edit", () => {
   it("fails if the last commit does not have the code of the hook", () => {
     project.git("rm", "-q", "--cached", "tools/gates/skill-log.ts")
     project.git("commit", "-q", "-m", "docs: without it")
-    const { status } = project.edit("docs/a.md", "B\n")
-    expect(status).toBe(128)
+    const { status, stderr } = project.edit("docs/a.md", "B\n")
+    expect(status).toBe(1)
+    expect(stderr).toContain(
+      "\nskills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner.\n",
+    )
   })
 })
