@@ -1,0 +1,73 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "timeout": 60,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Skill|Read|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
