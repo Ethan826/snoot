@@ -1,3 +1,4 @@
 #!/bin/sh
 # Logs the merge, so that the next commit needs a new retrospective.
+[ -n "$CLAUDE_CODE_SESSION_ID" ] || exit 0
 exec node tools/gates/check-skills.ts committed

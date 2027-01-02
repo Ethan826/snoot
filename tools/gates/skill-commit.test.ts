@@ -25,7 +25,13 @@ const change = (
   before: string | null,
   after: string | null,
   path = "test/a.ts",
-): Change => ({ path, before, after, required: ["one", "two"] })
+): Change => ({
+  path,
+  before,
+  after,
+  isModeChanged: false,
+  required: ["one", "two"],
+})
 
 const refused = (...paths: ReadonlyArray<string>) => [
   "skills: no logged edit explains these staged files, and the main agent does not have their skills open. Read each SKILL.md in the main agent, and review the file against it. Skills that a subagent reads do not count.\n"
@@ -42,6 +48,14 @@ describe("commitProblems, for a changed file", () => {
     const own = text(started, ...edit("1", "B", "C"))
     const other = text(started, ...edit("1", "A", "B"))
     expect(commitProblems([change("A", "C")], false, own, [other])).toEqual([])
+  })
+
+  it("refuses a change of mode beside a logged edit", () => {
+    const own = text(started, ...edit("1", "A", "B"))
+    const changed = { ...change("A", "B"), isModeChanged: true }
+    expect(commitProblems([changed], false, own, [])).toEqual(
+      refused("test/a.ts"),
+    )
   })
 
   it("accepts a new file that an edit made", () => {

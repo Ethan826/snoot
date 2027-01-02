@@ -1,7 +1,8 @@
 // The part of the skills check that Git runs. `message <file>` is for the
 // commit-msg hook, and `committed` for the hooks after a commit or a merge.
-// skill-log.ts has the blind spots. Only a commit by an agent needs the
-// installed packages, and it fails without them.
+// Those hooks start it only in a session of Claude Code. They ask for that in
+// the shell, so that a person can commit while a file of the check is broken.
+// skill-log.ts has the blind spots.
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
 import { needsRetrospective } from "./commits.ts"
@@ -12,6 +13,20 @@ import { git, stagedHashes, stagedPaths } from "./staged.ts"
 
 const lostQuestions =
   'skills: the staged REVIEW.md has no section "Questions for the owner". Restore it.\n'
+
+const notInstalled =
+  "skills: a commit by an agent needs the installed packages. Run `bun run setup` in this worktree, and commit again.\n"
+
+/** The function that needs a package, or undefined if none is installed. */
+const questionsReader = async () => {
+  try {
+    const { ownerQuestions } = await import("./owner-questions.ts")
+    return ownerQuestions
+  } catch (error) {
+    if (fieldOf(error, "code") === "ERR_MODULE_NOT_FOUND") return undefined
+    throw error
+  }
+}
 
 const stagedReview = () => {
   const isStaged = git("ls-files", "--cached", "--", "REVIEW.md") !== ""
@@ -38,9 +53,14 @@ const otherLogs = (own: string) => {
     .map((name) => readFileSync(join(folder, name), "utf8"))
 }
 
+const refuse = (text: string) => {
+  process.stderr.write(text)
+  process.exitCode = 1
+}
+
 const checkMessage = async (log: string, root: string, messageFile: string) => {
-  // This file imports a package. A person may commit where none is installed.
-  const { ownerQuestions } = await import("./owner-questions.ts")
+  const ownerQuestions = await questionsReader()
+  if (ownerQuestions === undefined) return refuse(notInstalled)
   const paths = stagedPaths()
   if (paths === undefined) throw new Error("cannot list the staged files")
   const questions = ownerQuestions(stagedReview())
@@ -52,19 +72,15 @@ const checkMessage = async (log: string, root: string, messageFile: string) => {
     otherLogs(log),
   )
   const all = [...problems, ...(questions === undefined ? [lostQuestions] : [])]
-  process.stderr.write(all.join(""))
-  if (all.length > 0) process.exitCode = 1
-  else console.log(questions)
+  if (all.length > 0) return refuse(all.join(""))
+  console.log(questions)
 }
 
-/** Without this variable, a person commits. */
-const session = process.env["CLAUDE_CODE_SESSION_ID"]
 const [mode, file] = process.argv.slice(2)
-if (session !== undefined) {
-  const log = logFile(sharedFolder("."), session)
+const session = process.env["CLAUDE_CODE_SESSION_ID"] ?? ""
+const log = logFile(sharedFolder("."), session)
+if (mode === "committed") addToLog(log, [{ kind: "committed", agent: null }])
+else if (mode === "message" && file !== undefined) {
   const root = git("rev-parse", "--show-toplevel").trimEnd()
-  if (mode === "committed") addToLog(log, [{ kind: "committed", agent: null }])
-  else if (mode === "message" && file !== undefined) {
-    await checkMessage(log, root, file)
-  } else throw new Error("usage: check-skills.ts message <file> | committed")
-}
+  await checkMessage(log, root, file)
+} else throw new Error("usage: check-skills.ts message <file> | committed")

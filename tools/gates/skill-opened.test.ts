@@ -25,8 +25,8 @@ describe("the log of a session", () => {
     ])
   })
 
-  it("keeps the skills at a resume", () => {
-    expect(project.hook("SessionStart", { source: "resume" })).toEqual(allowed)
+  it.each(["resume", "fork"])("keeps the skills at a %s", (source) => {
+    expect(project.hook("SessionStart", { source })).toEqual(allowed)
     expect(project.log()).toEqual([{ kind: "started", agent: null }])
   })
 

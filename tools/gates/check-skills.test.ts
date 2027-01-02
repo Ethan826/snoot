@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { noRetrospective, notStarted } from "./skill-commit.ts"
@@ -43,23 +43,13 @@ describe("a commit", () => {
     expect(project.log().map(({ kind }) => kind)).toEqual(["started", "reset"])
   })
 
-  /** Commits with a copy of the check that can import no package. */
-  const commitWithoutPackages = (session: string | undefined) => {
-    const code = join(project.folder, "gates")
-    cpSync("tools/gates", code, { recursive: true })
-    shell("docs/a.md", "a\n")
-    const args = ["commit", "-q", "-m", "docs: a"]
-    return project.gitAs(session, args, project.root, code)
-  }
-
-  it("by a person passes where no packages are installed", () => {
-    expect(commitWithoutPackages(undefined)).toEqual({ status: 0, output: "" })
-  })
-
-  it("by an agent fails where no packages are installed", () => {
-    const { status, output } = commitWithoutPackages("s1")
-    expect(status).toBe(1)
-    expect(output).toContain("Cannot find package 'micromark'")
+  it("of a file that only became executable needs the skills", () => {
+    project.open("retrospective")
+    chmodSync(join(project.root, "test/a.ts"), 0o755)
+    project.git("add", "test/a.ts")
+    expect(commit().output).toContain(refusedFile("test/a.ts"))
+    project.open(...forTests)
+    expect(commit()).toEqual(passed)
   })
 
   it("of a file that the shell changed needs the skills", () => {
@@ -84,6 +74,15 @@ describe("a commit", () => {
     project.hook("PostCompact")
     project.open("retrospective")
     project.git("add", "test/a.ts")
+    expect(commit()).toEqual(passed)
+  })
+
+  it("of a new file from a logged edit passes after a compaction", () => {
+    project.open(...forTests)
+    project.edit("test/b.ts", "B\n")
+    project.hook("PostCompact")
+    project.open("retrospective")
+    project.git("add", "test/b.ts")
     expect(commit()).toEqual(passed)
   })
 
