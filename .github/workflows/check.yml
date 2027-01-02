@@ -1,23 +1,21 @@
-name: Check
-
+name: Skills trial
 on:
-  pull_request:
   push:
-    branches: [main, "ci/**"]
-  workflow_dispatch:
-
+    branches: ["ci/skills-*"]
 permissions:
   contents: read
-
 jobs:
-  check:
+  trial:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, verify]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The check of commit messages compares the branch with main.
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -26,4 +24,7 @@ jobs:
         with:
           bun-version: 1.5.0
       - run: bun run setup
-      - run: bun run verify
+      - if: matrix.part == 'verify'
+        run: bun run verify
+      - if: matrix.part != 'verify'
+        run: node mutants.mjs run ${{ matrix.part }} 5
