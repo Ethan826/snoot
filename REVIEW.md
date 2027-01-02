@@ -255,7 +255,9 @@ The last reviews, by Claude in operation `mydjv7rf-rpjaok` and by Codex in `mydj
 
 We compared the finished code with TSDoc's own code on 418,820 comments that have one character in the margin, and found no difference. We compared it with a script of the design on 6,986 real comments and 114,469 random ones, with the seeds 91 to 93, and found none either. The script shares TSDoc's tree, `readFences`, and `commentText` with Snoot, so this second comparison finds no mistake in those. We did not try two such characters in one comment.
 
-On 2027-01-01, the owner also approved two other changes. We will design a check that the skills required by AGENTS.md were opened, and bring the design to the owner. When M1b4 is on the main branch, we will delete the local branches `feat/m1b-read-comments` and `docs/v1-architecture`, and a backup reference.
+On 2027-01-01, the owner also approved two other changes. We will design a check that the skills required by AGENTS.md were opened, and bring the design to the owner. The owner approved that design later that day. It checks both at the edit and at the commit, and runs only in hooks on the Mac, which is an exception to the rule that hooks are never the only place a check runs. When M1b4 is on the main branch, we will delete the local branches `feat/m1b-read-comments` and `docs/v1-architecture`, and a backup reference.
+
+The owner approved two more steps on that day. Before M1c, we will write a page that says what each existing doctest tool for TypeScript lacks, with the version that we ran. Before we plan the editor proxy, we will test whether Volar or the plugin interface of TypeScript can do its work with TypeScript 7.1.
 
 ## Other languages
 
