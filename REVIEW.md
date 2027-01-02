@@ -259,6 +259,19 @@ On 2027-01-01, the owner also approved two other changes. We will design a check
 
 The owner approved two more steps on that day. Before M1c, we will write a page that says what each existing doctest tool for TypeScript lacks, with the version that we ran. Before we plan the editor proxy, we will test whether Volar or the plugin interface of TypeScript can do its work with TypeScript 7.1.
 
+## Implementation of the check of required skills
+
+Claude wrote [this check](docs/tasks/skills-check.md) on 2027-01-01. It was the first work in this repository that the check itself judged. On that day, the check refused several commits by the coordinator. Two had no new retrospective. One came from a worktree without installed packages, and there the check also refused a person, which the task forbids. We corrected that.
+
+Then another Claude agent reviewed the code. It found no order of ordinary edits that gets past the check at the commit. It found two faults that mattered:
+
+- A broken file of the check also refused a commit by a person. The hooks now ask in the shell who commits.
+- Skills may leave the context with no event, when Claude Code removes old results of tools or the user goes back to an earlier message. Nobody has seen this. It is now in the list of blind spots.
+
+We also made a changed file mode need the skills, because an agent could otherwise switch a hook off.
+
+Each commit of code on a throwaway branch also needs its own retrospective.
+
 ## Other languages
 
 On 2026-12-29 we compared the design with the documentation of eight tools: [Rust](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html), [Python](https://docs.python.org/3/library/doctest.html), [Elixir](https://ex-unit.hexdocs.pm/ExUnit.DocTest.html), [Go](https://pkg.go.dev/testing), [Julia](https://documenter.juliadocs.org/stable/man/doctests/), [Haskell](https://github.com/sol/doctest), [Scala's mdoc](https://scalameta.org/mdoc/docs/modifiers.html), and [D](https://dlang.org/spec/unittest.html). Two agents read the pages and reported on them. Neither read all of the Python page.
