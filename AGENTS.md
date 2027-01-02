@@ -137,6 +137,24 @@ write or review TypeScript, exact-and-total before you design a type or an
 error, and test-first before you change behavior. Load gate-integrity before
 you write or change any check, such as a lint rule or a file in `tools/gates`.
 
+Hooks check that you opened these skills.
+[The task](docs/tasks/skills-check.md) has the table of files and skills. An
+edit of a covered file is refused until you have read each whole `SKILL.md` that
+the message lists. Then edit in your next message. When Claude Code compacts the
+context, every skill closes, and you have to open it again.
+
+A commit is refused if no logged edit explains a staged file and the main agent
+does not have its skills open. This happens after a shell command or Prettier
+changed the file. Open the skills in the main agent, and review the file against
+them. A commit that needs a `Retrospective:` line also needs the retrospective
+skill, opened after the last commit. This includes a commit on a throwaway
+branch.
+
+Start each session of Claude Code in this repository, or the hooks do not log
+it. In a new worktree, run `bun run setup` before an agent commits, because the
+check needs the packages. These checks run only on the owner's Mac, and the
+owner accepted that.
+
 ## TypeScript versions
 
 - The root package has TypeScript 7.1, which Snoot uses and is built with.
