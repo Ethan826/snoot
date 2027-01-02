@@ -44,15 +44,20 @@ export const stagedPaths = () => {
 
 const hashOrNull = (hash = "") => (/^0*$/.test(hash) ? null : hash)
 
-/** Each staged file with Git's hash of its old and its new content. */
+/**
+ * Each staged file with Git's hash of its old and its new content, and whether
+ * an old file changed its mode, such as from a plain file to an executable one.
+ */
 export const stagedHashes = () => {
   const raw = ["--raw", "--no-abbrev", ...eachPath]
   const parts = pathsIn(git("diff", "--cached", ...raw))
   return parts.flatMap((facts, index) => {
-    const [, , before, after] = facts.split(" ")
+    const [oldMode, mode, oldHash, hash] = facts.slice(1).split(" ")
+    const [before, after] = [hashOrNull(oldHash), hashOrNull(hash)]
+    const isBoth = before !== null && after !== null
     const path = parts.at(index + 1)
     return index % 2 === 1 || path === undefined
       ? []
-      : [{ path, before: hashOrNull(before), after: hashOrNull(after) }]
+      : [{ path, before, after, isModeChanged: isBoth && oldMode !== mode }]
   })
 }

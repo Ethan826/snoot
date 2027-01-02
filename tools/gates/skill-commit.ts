@@ -8,6 +8,8 @@ export interface Change {
   readonly path: string
   readonly before: string | null
   readonly after: string | null
+  /** No log has the mode of a file, so no edit explains a new mode. */
+  readonly isModeChanged: boolean
   readonly required: ReadonlyArray<string>
 }
 
@@ -94,7 +96,7 @@ export const commitProblems = (
   const refused = changes.filter(
     (change) =>
       !change.required.every((skill) => open.has(skill))
-      && !isExplained(change, edits),
+      && (change.isModeChanged || !isExplained(change, edits)),
   )
   return [
     ...(needsRetrospective && !lookedBack(log) ? [noRetrospective] : []),

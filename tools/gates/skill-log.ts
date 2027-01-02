@@ -7,11 +7,18 @@
 // - It shows that a skill was opened, and not that the agent followed it.
 // - Only the commit-msg hook notices a change through a shell command.
 // - Git does not run that hook for `git commit --no-verify`, a cherry-pick or a
-//   rebase, or in a worktree whose branch does not have the hook yet. It allows
-//   a commit by Codex, which sets no Claude variable. If a subagent commits, it
-//   looks at the skills of the main agent.
+//   rebase, or in a worktree whose branch does not have the hook yet. Nobody has
+//   tried `git am` or `git revert`. The hook allows a commit by Codex, which
+//   sets no Claude variable. But a program that an agent starts inherits the
+//   variable, and counts as that agent. If a subagent commits, the hook looks at
+//   the skills of the main agent.
+// - The hooks of Git run the code on the disk, so an agent that changes the
+//   check also changes the check of its own commit.
 // - Nobody has seen a compaction that Claude Code starts by itself. If one in a
 //   subagent sends no event that names it, its skills stay open in the log.
+// - Claude Code may remove old results of tools from the context, and the user
+//   may go back to an earlier message. Nobody has seen an event for either, so
+//   the skills would stay open in the log.
 // - An agent can write to the log.
 // - These checks run only on the owner's Mac. GitHub cannot see the log.
 
