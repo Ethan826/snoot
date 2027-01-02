@@ -6,7 +6,11 @@ import { plant, repository, temporaryFolder } from "./planted.ts"
 
 /** The command of each hook in `.claude/settings.json`, which a test compares. */
 export const hookCommand = [
-  'code=$(git -C "$CLAUDE_PROJECT_DIR" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e "$code',
+  'code=$(git -C "$CLAUDE_PROJECT_DIR" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) || {',
+  '  echo "skills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner." >&2',
+  "  exit 1",
+  "}",
+  'node --input-type=module-typescript -e "$code',
   'runHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })"',
 ].join("\n")
 

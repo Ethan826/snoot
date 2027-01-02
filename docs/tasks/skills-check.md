@@ -63,13 +63,17 @@ For the hook, a file is new if the last commit of the worktree does not have tha
 In the settings, this is the command of the hook:
 
 ```sh
-code=$(git -C "$CLAUDE_PROJECT_DIR" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e "$code
+code=$(git -C "$CLAUDE_PROJECT_DIR" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) || {
+  echo "skills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner." >&2
+  exit 1
+}
+node --input-type=module-typescript -e "$code
 runHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })"
 ```
 
 So Claude Code runs the hook from the last commit, and not from the files on the disk. If an agent breaks the code of the hook during an edit, the committed hook still works, and the agent can repair the file. If somebody commits a bug in the hook, Claude Code may refuse every edit. The coordinator then repairs the file with a shell command, and opens the required skills before the commit. The command joins two files, because the hook does not fit in the 250 lines of one. `skill-log.ts` has the rules and imports nothing. `skill-hook.ts` reads the files, imports only from Node, and gets the rules as an argument.
 
-On PreToolUse, the hook has `onFailure: "block"`. Claude Code then refuses the edit if the hook fails, or if the last commit does not have the code of the hook. In a trial without this setting, the hook crashed and Claude Code made the edit. The other events do not have the setting, because there it would stop the agent or a slash command.
+On PreToolUse, the hook has `onFailure: "block"`. Claude Code then refuses the edit if the hook fails, or if the last commit does not have the code of the hook. In the second case, the command writes what to do. In a trial without this setting, the hook crashed and Claude Code made the edit. The other events do not have the setting, because there it would stop the agent or a slash command.
 
 A hook of another event can fail before it writes its line. Without an `opened` or `batch` line, the skill does not count, so the hook refuses the next edit, and the agent opens the skill again. Without a `reset` line, the skills stay open in the log, and the hook allows an edit that it should refuse. So the hook writes `reset` at two events after a compaction.
 

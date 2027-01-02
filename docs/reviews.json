@@ -92,11 +92,11 @@
       "note": "No full review of this text. One auditor read the first draft as its builder, and Codex reviewed the second and the third. The findings were fixed, and no auditor has read those edits. The owner accepted the text as it stands, and its approval was then added. After the implementation, step 8 and one list of causes were changed and three rulings were added, with only the linter run, and the owner accepted that."
     },
     "docs/tasks/skills-check.md": {
-      "sha256": "b8e7a1c4ef5ddf305305b1168c8d03c612e92b8d4757805eeaf9830321275c6c",
+      "sha256": "518045e73510e08d888c497e9e51b6921b2fca603062c0167598264350639a98",
       "size": "L",
       "result": "accepted by the owner",
       "date": "2027-01-01",
-      "note": "Two rounds of at most three. All findings were fixed, and no auditor has read the edits after the second round. The owner accepted the text as it stands. The line about the approval was then changed. Later that day, the command of the hook and one paragraph changed with only the linter run, and the owner accepted that. After the review of the code, the text on who commits, file modes, missing packages and blind spots changed with only the linter run, and the owner accepted that."
+      "note": "Two rounds of at most three. All findings were fixed, and no auditor has read the edits after the second round. The owner accepted the text as it stands. The line about the approval was then changed. Later that day, the command of the hook and one paragraph changed with only the linter run, and the owner accepted that. After the review of the code, the text on who commits, file modes, missing packages and blind spots changed with only the linter run, and the owner accepted that. On 2027-01-02, the command of the hook got a message for a commit without its code, and one sentence says so. The owner approved the message."
     }
   },
   "awaiting": {}

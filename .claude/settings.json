@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) || {\n  echo \"skills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner.\" >&2\n  exit 1\n}\nnode --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
             "timeout": 60
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) || {\n  echo \"skills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner.\" >&2\n  exit 1\n}\nnode --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
             "timeout": 60
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) || {\n  echo \"skills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner.\" >&2\n  exit 1\n}\nnode --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
             "timeout": 60
           }
         ]
@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) || {\n  echo \"skills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner.\" >&2\n  exit 1\n}\nnode --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
             "timeout": 60,
             "onFailure": "block"
           }
@@ -52,7 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) || {\n  echo \"skills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner.\" >&2\n  exit 1\n}\nnode --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
             "timeout": 60
           }
         ]
@@ -63,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) && node --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
+            "command": "code=$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:tools/gates/skill-log.ts HEAD:tools/gates/skill-hook.ts) || {\n  echo \"skills: the last commit does not have the code of this hook. Go back to a commit that has it, or ask the owner.\" >&2\n  exit 1\n}\nnode --input-type=module-typescript -e \"$code\nrunHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })\"",
             "timeout": 60
           }
         ]
