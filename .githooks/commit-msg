@@ -1,4 +1,5 @@
 #!/bin/sh
 # Refuses a commit of a feature, a fix or code that does not say what its
-# retrospective found.
-exec node tools/gates/check-commits.ts "$1"
+# retrospective found. Then refuses a commit by an agent that did not open the
+# skills that the staged files need.
+node tools/gates/check-commits.ts "$1" && exec node tools/gates/check-skills.ts message "$1"
