@@ -22,6 +22,8 @@ jobs:
       - run: bun run setup
       - run: |
           bunx vitest run tools/gates/skill-settings
+          export NO_COLOR=1
+          unset FORCE_COLOR GITHUB_ACTIONS
           must_fail() {
             if bunx vitest run tools/gates/skill-settings > out.txt 2>&1; then echo "MISSED: $1"; exit 1; fi
             grep -q "× starts the check in the hooks of Git" out.txt || { cat out.txt; exit 1; }
