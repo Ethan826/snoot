@@ -2,6 +2,10 @@
 // the task calls the reference, and the random histories to try it on. It
 // shares no code with the check. It knows what the log does not show: which
 // skills are in the context of each agent, and how the file got its content.
+//
+// Blind spot: the test writes the lines of the logs itself. It does not see how
+// skill-hook.ts writes them, which skill-hook.test.ts and skill-opened.test.ts
+// check.
 import { Arbitrary, Schema } from "effect"
 
 type Action = "open" | "openMost" | "openAndEdit" | "edit" | "shell" | "compact"
@@ -16,6 +20,8 @@ export interface History {
   readonly steps: ReadonlyArray<Step>
   /** The session whose log is damaged at the end, if any. */
   readonly damaged: number | undefined
+  /** The damaged line. A number past the end counts on from the first line. */
+  readonly line: number
 }
 
 export const sessionOf = (agent: number) => Math.floor(agent / 2)
@@ -42,12 +48,20 @@ const oneOf = <A>(items: ReadonlyArray<A>) =>
     (index) => items.slice(index, index + 1),
   )
 
+/** More numbers than a log has lines: two at the start, and 12 steps of four. */
+const lineNumbers = Array.from({ length: 60 }, (_, index) => index)
+
 const anyHistory = Arbitrary.map(
   Arbitrary.all([
     Arbitrary.array(oneOf(allSteps), { minLength: 2, maxLength: 12 }),
     oneOf(damages),
+    oneOf(lineNumbers),
   ]),
-  ([steps, [damaged]]): History => ({ steps: steps.flat(), damaged }),
+  ([steps, [damaged], [line = 0]]): History => ({
+    steps: steps.flat(),
+    damaged,
+    line,
+  }),
 )
 
 interface World {

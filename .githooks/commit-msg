@@ -1,5 +1,7 @@
 #!/bin/sh
 # Refuses a commit of a feature, a fix or code that does not say what its
 # retrospective found. Then refuses a commit by an agent that did not open the
-# skills that the staged files need.
-node tools/gates/check-commits.ts "$1" && exec node tools/gates/check-skills.ts message "$1"
+# skills that the staged files need. Without the variable, a person commits.
+node tools/gates/check-commits.ts "$1" || exit 1
+[ -n "$CLAUDE_CODE_SESSION_ID" ] || exit 0
+exec node tools/gates/check-skills.ts message "$1"

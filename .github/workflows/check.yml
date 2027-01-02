@@ -1,23 +1,17 @@
-name: Check
-
+name: Skills trial
 on:
-  pull_request:
   push:
-    branches: [main, "ci/**"]
-  workflow_dispatch:
-
+    branches: ["ci/skills-*"]
 permissions:
   contents: read
-
 jobs:
-  check:
+  trial:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The check of commit messages compares the branch with main.
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -27,3 +21,37 @@ jobs:
           bun-version: 1.5.0
       - run: bun run setup
       - run: bun run verify
+  plants:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun run setup
+      - run: |
+          export NO_COLOR=1; unset FORCE_COLOR GITHUB_ACTIONS
+          G=tools/gates
+          must_fail() {
+            if git diff --quiet; then echo "NOT PLANTED: $1"; exit 1; fi
+            if bunx vitest run $2 > out.txt 2>&1; then echo "MISSED: $1"; exit 1; fi
+            echo "CAUGHT: $1"; grep -E '^ +×|^AssertionError' out.txt | cut -c1-160
+            git checkout -q -- $G .githooks
+          }
+          sed -i "s/^const onlyInSession = .*/const onlyInSession = ':'/" $G/skill-project.ts; must_fail "no question who commits" $G/check-skills
+          sed -i 's/if (fieldOf(error, "code") === "ERR_MODULE_NOT_FOUND") return/return/' $G/check-skills.ts; must_fail "takes any error for a missing package" $G/check-skills-places
+          sed -i 's/ERR_MODULE_NOT_FOUND/OTHER/' $G/check-skills.ts; must_fail "no message for a missing package" $G/check-skills-places
+          sed -i 's/process.exitCode = 1/process.exitCode = 0/' $G/check-skills.ts; must_fail "never refuses" $G/check-skills
+          sed -i 's/change.isModeChanged || //' $G/skill-commit.ts; must_fail "ignores the mode" "$G/skill-commit $G/check-skills.test"
+          sed -i 's/isBoth \&\& oldMode !== mode/false/' $G/staged.ts; must_fail "does not read the mode" $G/check-skills.test
+          sed -i 's/isBoth \&\& oldMode !== mode/oldMode !== mode/' $G/staged.ts; must_fail "takes a new file for a new mode" $G/check-skills.test
+          sed -i 's/\["resume", "fork"\]/["resume"]/' $G/skill-hook.ts; must_fail "resets at a fork" $G/skill-opened
+          sed -i 's/parseLog(text) ?? \[\]/(parseLog(text.split("\\n").filter((l) => l.startsWith("{")).join("\\n") + "\\n") ?? [])/' $G/skill-commit.ts; must_fail "reads the other lines of a damaged log" $G/skill-model
+          sed -i 's/^\[ -n.*$/:/' .githooks/post-commit; must_fail "hook without the question" $G/skill-settings

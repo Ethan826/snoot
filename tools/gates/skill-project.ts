@@ -10,12 +10,19 @@ export const hookCommand = [
   'runHook({ damagedLog, editRefusal, fieldOf, missingSkills, parseLog, requiredSkills })"',
 ].join("\n")
 
+/** Without this variable, a person commits, and the check does not start. */
+const onlyInSession = '[ -n "$CLAUDE_CODE_SESSION_ID" ] || exit 0'
+const logCommit = `${onlyInSession}\nexec node tools/gates/check-skills.ts committed`
+
 /** The hooks of Git that run the check, which a test compares with the files. */
 export const gitHooks = {
-  "commit-msg":
-    'node tools/gates/check-commits.ts "$1" && exec node tools/gates/check-skills.ts message "$1"',
-  "post-commit": "exec node tools/gates/check-skills.ts committed",
-  "post-merge": "exec node tools/gates/check-skills.ts committed",
+  "commit-msg": [
+    'node tools/gates/check-commits.ts "$1" || exit 1',
+    onlyInSession,
+    'exec node tools/gates/check-skills.ts message "$1"',
+  ].join("\n"),
+  "post-commit": logCommit,
+  "post-merge": logCommit,
 }
 
 export const skillText = (name: string) => `# ${name}\n\nDo this.\n`

@@ -88,11 +88,12 @@ const play = (played: Played, step: Step, index: number): Played => {
   }
 }
 
-const textOf = (log: ReadonlyArray<SkillEvent>, isDamaged: boolean) =>
+/** The text of a log. The line with the number `damaged` cannot be read. */
+const textOf = (log: ReadonlyArray<SkillEvent>, damaged?: number) =>
   log
     .map((event, index) => {
       const line = JSON.stringify(event)
-      return `${isDamaged && index === 1 ? line.slice(1) : line}\n`
+      return `${index === damaged ? line.slice(1) : line}\n`
     })
     .join("")
 
@@ -100,7 +101,10 @@ const textOf = (log: ReadonlyArray<SkillEvent>, isDamaged: boolean) =>
 const agrees = (history: History, verdict: Verdict) => {
   const { logs, content, refusals } = history.steps.reduce(play, begun)
   const [own, ...others] = logs.map((log, session) =>
-    textOf(log, session === history.damaged),
+    textOf(
+      log,
+      session === history.damaged ? history.line % log.length : undefined,
+    ),
   )
   const change = { path, before: "first", after: content, required }
   const passes = commitProblems([change], false, own, others).length === 0
