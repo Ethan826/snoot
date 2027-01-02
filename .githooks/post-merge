@@ -1,0 +1,3 @@
+#!/bin/sh
+# Logs the merge, so that the next commit needs a new retrospective.
+exec node tools/gates/check-skills.ts committed

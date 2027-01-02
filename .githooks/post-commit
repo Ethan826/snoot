@@ -1,0 +1,3 @@
+#!/bin/sh
+# Logs the commit, so that the next one needs a new retrospective.
+exec node tools/gates/check-skills.ts committed
