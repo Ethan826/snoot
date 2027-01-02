@@ -79,14 +79,16 @@ Git's commit-msg hook does the whole check. In a trial with Git 2.50.1, it ran f
 
 The hook takes each staged file that the table covers. In a merge, it takes only the files that differ from every parent, as `tools/gates/check-commits.ts` does for commit messages. A file passes in one of two ways:
 
-1. The logs have a chain of edits from the content of the file in the last commit to the staged content. The edits can come from several sessions. The commit hook does not look at the skills again, because the edit hook logs only the edits that it allowed. A change through a shell command is in no log, and breaks the chain.
+1. The mode of the file is the same as before, and the logs have a chain of edits from the content of the file in the last commit to the staged content. The edits can come from several sessions. The commit hook does not look at the skills again, because the edit hook logs only the edits that it allowed. A change through a shell command is in no log, and breaks the chain.
 2. The required skills are open in the main agent of the session in which somebody commits.
 
 The second way is for a file that a shell command changed, that Prettier reformatted, that Git merged from both sides, or that was moved or deleted. The coordinator opens the skills, and reviews the change against them.
 
-The hook compares only the content of the file. If a shell command changes a file, and a later edit brings back the earlier content, the next edit continues the chain from that content.
+The mode says, for example, whether Git may run a file. The logs do not have it, so a changed mode needs the second way. A new file has no old mode.
 
-`CLAUDE_CODE_SESSION_ID` names the session. Without it, the Git hooks pass, because the owner also commits by hand.
+If a shell command changes a file, and a later edit brings back the earlier content, the next edit continues the chain from that content.
+
+`CLAUDE_CODE_SESSION_ID` names the session. Without it, the Git hooks pass, because the owner also commits by hand. They ask for it in the shell, before they start the code of the check. So the owner can commit where no packages are installed, and while an agent has broken a file of the check.
 
 The hook refuses a commit in these cases, and each case has a different message. In the first two cases, it refuses only if the table covers a staged file, or if the commit needs a `Retrospective:` line.
 
@@ -96,6 +98,7 @@ The hook refuses a commit in these cases, and each case has a different message.
 | The log of this session has a line that the hook cannot read | Start a new session, and do not resume this one |
 | The retrospective skill is not open, or was opened before the last commit | Read `.claude/skills/retrospective/SKILL.md` in the main agent, and look back at this commit |
 | A file passes in neither way | Read each listed `SKILL.md` in the main agent, and review the file against it. Skills that a subagent reads do not count |
+| The packages are not installed in this worktree. The hook refuses every commit by an agent there | Run `bun run setup` in this worktree, and commit again |
 | The staged REVIEW.md has no section "Questions for the owner" | Restore the section |
 
 If the log of another session has a line that the hook cannot read, the hook ignores that whole log.
@@ -119,10 +122,12 @@ When the check passes, the hook prints the section "Questions for the owner" of 
 Write these in the header of the code:
 
 - Only the commit-msg hook notices a change through a shell command.
-- Git does not run the commit-msg hook for `git commit --no-verify`, a cherry-pick, or a rebase, or in a worktree whose branch does not have the hook yet.
-- The commit-msg hook allows a commit by Codex, because Codex sets no Claude variable. Codex does not commit in this project.
+- Git does not run the commit-msg hook for `git commit --no-verify`, a cherry-pick, or a rebase, or in a worktree whose branch does not have the hook yet. We have not tried `git am` or `git revert`.
+- The Git hooks run the code on the disk, so an agent that changes the check also changes the check of its own commit.
+- The commit-msg hook allows a commit by Codex, because Codex sets no Claude variable. A program that an agent starts inherits the variable, so a commit from there counts as a commit by that agent. Codex does not commit in this project.
 - If a subagent commits, the commit-msg hook looks at the skills of the main agent.
 - We have not seen a compaction that Claude Code starts by itself. If Claude Code compacts a subagent and sends no event that names the subagent, the skills of that subagent stay open in the log.
+- Claude Code may remove old results of tools from the context, and the user may go back to an earlier message. We expect no event in either case, so the skills would stay open in the log. We have seen neither.
 - An agent can write to the log.
 
 ## Tests
@@ -137,7 +142,7 @@ Compare the whole result or the whole message with a value written in the test. 
 | `opened`, and then an edit with no `batch` between them, is refused | Counts a skill at once |
 | A `batch` of another agent does not count | Ignores `agent` in `batch` |
 | `reset` of a subagent leaves the main agent's skills open | Resets every agent |
-| SessionStart with `resume` keeps the skills | Resets for each source |
+| SessionStart with `resume` or `fork` keeps the skills | Resets for each source |
 | A Read of part of a skill does not count | Looks only at the path |
 | A Read through `.agents/skills` counts | Compares the text of the path |
 | A Read of a `SKILL.md` in another repository does not count | Looks only at the end of the path |
@@ -157,6 +162,8 @@ Compare the whole result or the whole message with a value written in the test. 
 | The hook refuses a changed file if only a subagent has the skills open | Looks at every agent |
 | Each refusal in the table above, with its whole message, one test for each | Leaves out that case |
 | If two staged files pass in neither way, the message lists both | Stops at the first file |
+| A commit by a person passes while a file of the check is broken, and where no packages are installed | Starts the code before it asks who commits |
+| A file that only became executable needs the skills of the main agent | Compares only the content |
 | A commit of documents with no log passes | Refuses when there is no log |
 | The hook allows a commit if only the log of another session has a bad line | Treats every log as the log of this session |
 | An edit in the log of another session does not count if that log has a bad line | Reads the other lines of a log with a bad line |
