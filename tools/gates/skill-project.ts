@@ -129,14 +129,18 @@ export const skillProject = () => {
       tool_input: { file_path: file },
     })
   }
-  /** Runs Git with the hooks, as an agent does in a session of Claude Code. */
+  /**
+   * Runs Git with the hooks, as an agent does in a session of Claude Code. The
+   * code of the check comes from the folder `code`.
+   */
   const gitAs = (
     session: string | undefined,
     args: ReadonlyArray<string>,
     top = root,
+    code = gates,
   ) => {
     Object.entries(gitHooks).forEach(([name, command]) => {
-      const text = command.replaceAll("tools/gates", gates)
+      const text = command.replaceAll("tools/gates", code)
       plant(folder, { [`hooks/${name}`]: `#!/bin/sh\n${text}\n` })
       chmodSync(join(folder, "hooks", name), 0o755)
     })
