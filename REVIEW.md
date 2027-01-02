@@ -5,6 +5,16 @@ This file has the decisions that Ethan Kent, the owner of Snoot, has made about 
 ## Questions for the owner
 
 - Heald is a parser library that the owner wrote. When it can split text into words, which is planned for its version 2.0, should it read the words of an opening line and the directives, such as `// =>`, of [task M1d](docs/tasks/m1a-find-fences.md)? micromark would still read the Markdown.
+- Which library should each planned part below use, if any? We found the candidates from memory, and have tested none. The coordinator asks about each part, with a test of each candidate, before its task is written.
+
+| Planned part | Candidates to test |
+| --- | --- |
+| Messages to and from editors | `vscode-jsonrpc` and `vscode-languageserver-protocol` |
+| `^?` type checks and expected errors | Twoslash |
+| Positions in an example and in its source | `magic-string` and `@jridgewell/trace-mapping` |
+| Comparing values in `// =>` | `isDeepStrictEqual` from Node. Our plan has a rule of its own, so that all runtimes agree, and the code that compares may not import a package. |
+| The command line | The command-line module of `effect` |
+| Reading the configuration | None yet |
 
 ## Decisions on 2026-12-29
 
